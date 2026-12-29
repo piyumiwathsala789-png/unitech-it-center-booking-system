@@ -1,0 +1,277 @@
+@layer components {
+  /* =========================================
+     PREMIUM UNIVERSITY OF VAVUNIYA BANNER
+  ========================================= */
+
+  .site-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    color: #ffffff;
+    text-align: center;
+
+    padding: clamp(1.15rem, 2.5vw, 2rem) 1.25rem;
+
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        rgba(91, 143, 255, 0.28),
+        transparent 65%
+      ),
+      radial-gradient(
+        circle at 10% 100%,
+        rgba(246, 215, 122, 0.10),
+        transparent 35%
+      ),
+      linear-gradient(
+        120deg,
+        #07183f 0%,
+        #12347d 45%,
+        #1749a3 75%,
+        #0a2257 100%
+      );
+
+    border-bottom: 3px solid #d8b64c;
+
+    box-shadow:
+      0 5px 25px rgba(0, 0, 0, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Elegant background texture */
+
+  .site-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background:
+      repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 18px
+      );
+
+    pointer-events: none;
+  }
+
+  .site-banner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: min(55%, 650px);
+    height: 1px;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 224, 137, 0.75),
+      transparent
+    );
+
+    pointer-events: none;
+  }
+
+  /* Main content */
+
+  .site-banner__inner {
+    position: relative;
+
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.55rem, 1.2vw, 0.85rem);
+
+    width: 100%;
+    max-width: 1350px;
+    margin-inline: auto;
+  }
+
+  /* University title */
+
+  .site-banner__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    gap: clamp(0.5rem, 1.5vw, 1.5rem);
+
+    margin: 0;
+  }
+
+  .site-banner__text {
+    font-family: var(--font-display, sans-serif);
+
+    font-size: clamp(
+      1.35rem,
+      3.6vw,
+      3.1rem
+    );
+
+    font-weight: 850;
+    line-height: 1.15;
+
+    letter-spacing: clamp(0.035em, 0.65vw, 0.105em);
+
+    text-transform: uppercase;
+    text-align: center;
+    text-wrap: balance;
+
+    color: #ffffff;
+
+    text-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.3),
+      0 0 25px rgba(255, 255, 255, 0.12);
+  }
+
+  /* Gold decorative ornaments */
+
+  .site-banner__ornament {
+    position: relative;
+
+    flex: 1 1 0;
+    max-width: 9rem;
+    min-width: 1.5rem;
+
+    height: 2px;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #f5d778
+    );
+
+    opacity: 0.95;
+  }
+
+  .site-banner__ornament::after {
+    content: '';
+
+    position: absolute;
+    right: -2px;
+    top: 50%;
+
+    width: 9px;
+    height: 9px;
+
+    background: #e9c45b;
+
+    transform: translateY(-50%) rotate(45deg);
+
+    box-shadow:
+      0 0 10px rgba(246, 215, 122, 0.6);
+  }
+
+  .site-banner__ornament--right {
+    background: linear-gradient(
+      270deg,
+      transparent,
+      #f5d778
+    );
+  }
+
+  .site-banner__ornament--right::after {
+    right: auto;
+    left: -2px;
+  }
+
+  /* Gold divider */
+
+  .site-banner__rule {
+    display: block;
+
+    width: clamp(4rem, 12vw, 8rem);
+    height: 3px;
+
+    border-radius: 50px;
+
+    background: linear-gradient(
+      90deg,
+      #b78a25,
+      #ffe28a,
+      #b78a25
+    );
+
+    box-shadow:
+      0 0 12px rgba(246, 215, 122, 0.35);
+  }
+
+  /* University motto */
+
+  .site-banner__motto {
+    margin: 0;
+
+    font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+
+    font-weight: 700;
+    letter-spacing: clamp(0.12em, 0.35vw, 0.24em);
+
+    text-transform: uppercase;
+
+    color: rgba(255, 255, 255, 0.88);
+
+    line-height: 1.5;
+  }
+
+  /* Tablet */
+
+  @media (max-width: 768px) {
+    .site-banner {
+      padding: 1.2rem 1rem;
+    }
+
+    .site-banner__title {
+      gap: 0.7rem;
+    }
+
+    .site-banner__ornament {
+      max-width: 4rem;
+    }
+
+    .site-banner__text {
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      letter-spacing: 0.045em;
+    }
+  }
+
+  /* Mobile */
+
+  @media (max-width: 480px) {
+    .site-banner {
+      padding: 1.15rem 0.8rem;
+    }
+
+    .site-banner__ornament {
+      display: none;
+    }
+
+    .site-banner__text {
+      font-size: clamp(1.15rem, 6vw, 1.65rem);
+      letter-spacing: 0.035em;
+    }
+
+    .site-banner__motto {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+    }
+
+    .site-banner__rule {
+      width: 4rem;
+    }
+  }
+
+  /* Print */
+
+  @media print {
+    .site-banner {
+      display: none;
+    }
+  }
+}

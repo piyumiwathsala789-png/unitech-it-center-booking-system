@@ -1,0 +1,872 @@
+/* =========================================
+   UNIVERSITY IT CENTRE - NAVBAR
+   PROFESSIONAL DESIGN
+========================================= */
+
+@layer components {
+
+  /* =====================================
+     MAIN HEADER
+  ===================================== */
+
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+
+    background: #07143d;
+    border-bottom: 1px solid #2859d9;
+
+    backdrop-filter: blur(12px);
+
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .site-header.is-measuring * {
+    transition: none !important;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    min-block-size: var(--header-height);
+  }
+
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* =====================================
+     UNIVERSITY BRAND
+  ===================================== */
+
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 0.7rem;
+
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .site-brand__icon,
+  .site-brand__crest {
+    display: grid;
+    place-items: center;
+
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+
+    border-radius: var(--radius-md);
+
+    background: var(--accent-primary);
+    color: #ffffff;
+
+    box-shadow: var(--shadow-sm);
+  }
+
+  .site-brand__crest {
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+  }
+
+  .site-brand__logo,
+  .site-brand__crest {
+    inline-size: var(--logo-size, 44px);
+    block-size: var(--logo-size, 44px);
+  }
+
+  .site-brand__logo {
+    object-fit: cover;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: block;
+    background: transparent;
+  }
+
+  .site-brand__text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+  }
+
+  .site-header .site-brand__text {
+    display: grid;
+    gap: 0;
+    line-height: 1.15;
+  }
+
+  .site-header .site-brand__text strong {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .site-header .site-brand__text span {
+    color: #a9caff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  /* =====================================
+     NAVIGATION
+  ===================================== */
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .menu-button {
+    anchor-name: --menu-button;
+  }
+
+  /* =====================================
+     POPOVER MENU
+  ===================================== */
+
+  .site-menu {
+    position: fixed;
+
+    inset: auto;
+    inset-block-start: 4.75rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1rem;
+
+    inline-size: min(86dvw, 21rem);
+    max-inline-size: calc(100dvw - 2rem);
+
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 6rem);
+
+    margin-block-start: 0.5rem;
+    padding: var(--space-sm);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+
+    box-shadow: var(--shadow-lg);
+
+    overflow: auto;
+
+    display: none;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .site-menu:is(:popover-open, .\:popover-open) {
+    display: flex;
+  }
+
+  .site-menu__divider {
+    block-size: 1px;
+    background: var(--border-subtle);
+    margin-block: 0.35rem;
+  }
+
+  /* =====================================
+     NAVIGATION LINKS
+  ===================================== */
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    min-block-size: 2.4rem;
+    padding: 0.4rem 0.6rem;
+
+    border-radius: var(--radius-sm);
+
+    font-size: 0.9rem;
+    font-weight: 500;
+
+    color: #e5edff;
+    text-decoration: none;
+
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .nav-link:hover {
+    background: #193a85;
+    color: #ffffff;
+  }
+
+  .nav-link--active,
+  .nav-link--active:hover {
+    background: #4169e1;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* =====================================
+     AUTHENTICATION
+  ===================================== */
+
+  .site-menu__auth {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 0.5rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .site-menu__auth:not(.site-menu__auth--member) {
+    margin-left: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .site-menu__auth:not(.site-menu__auth--member) .btn {
+    white-space: nowrap;
+  }
+
+  /* =====================================
+     SIGN OUT BUTTON
+  ===================================== */
+
+  .site-menu__auth--member .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 9px 15px;
+
+    border-radius: 11px;
+
+    font-size: 0.84rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    transition: all 0.25s ease;
+  }
+
+  .site-menu__auth--member .btn-secondary {
+    background: #193a85;
+    color: #ffffff;
+    border: 1px solid #4169e1;
+  }
+
+  .site-menu__auth--member .btn-secondary:hover {
+    background: #4169e1;
+    transform: translateY(-2px);
+  }
+
+  /* =====================================
+     SEPARATE USER PROFILE BADGE
+  ===================================== */
+
+  .navbar-user-profile {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 6px 13px 6px 7px;
+
+    border: 1px solid rgba(169, 202, 255, 0.25);
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    flex-shrink: 0;
+
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .navbar-user-profile:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: #6695ff;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+  }
+
+  /* PROFILE AVATAR */
+
+  .navbar-user-avatar {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    background: linear-gradient(
+      135deg,
+      #4f46e5,
+      #7c3aed
+    );
+
+    color: #ffffff;
+
+    font-size: 16px;
+    font-weight: 800;
+
+    box-shadow: 0 3px 9px rgba(79, 70, 229, 0.3);
+  }
+
+  /* PROFILE INFORMATION */
+
+  .navbar-user-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    min-width: 0;
+  }
+
+  .navbar-user-info span {
+    color: #a9caff;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .navbar-user-info strong {
+    max-width: 145px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* =====================================
+     WIDE INLINE NAVIGATION
+  ===================================== */
+
+  .site-header.is-wide .menu-button {
+    display: none;
+  }
+
+  .site-header.is-wide .site-menu {
+    position: static;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: 0.25rem;
+
+    inline-size: auto;
+    max-inline-size: none;
+
+    block-size: auto;
+    max-block-size: none;
+
+    overflow: visible;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header.is-wide .site-menu__divider {
+    inline-size: 1px;
+    block-size: 1.5rem;
+
+    margin: 0 0.35rem;
+  }
+
+  .site-header.is-wide .site-menu__auth {
+    padding-block-start: 0;
+  }
+
+  .site-header.is-wide .nav-link {
+    border-radius: var(--radius-pill);
+    padding-inline: 0.8rem;
+  }
+
+  .site-header.is-wide .nav-link--member > svg {
+    display: none;
+  }
+
+  /* =====================================
+     THEME TOGGLE BUTTON
+  ===================================== */
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+
+    padding: 0;
+
+    border: 1px solid #4169e1;
+    border-radius: 12px;
+
+    background: #193a85;
+    color: #ffffff;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .theme-toggle:hover {
+    background: #4169e1;
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(65, 105, 225, 0.25);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid #a9caff;
+    outline-offset: 3px;
+  }
+
+  .theme-toggle svg {
+    flex-shrink: 0;
+  }
+
+  .theme-toggle--dark {
+    background: #eab308;
+    color: #172554;
+    border-color: #facc15;
+  }
+
+  .theme-toggle--dark:hover {
+    background: #facc15;
+  }
+
+  .mobile-theme-item {
+    display: none;
+  }
+
+  /* =====================================
+     ADMIN NAVBAR
+  ===================================== */
+
+  .admin-header .header-inner {
+    gap: 16px;
+  }
+
+  .admin-header .site-menu--admin {
+    gap: 5px;
+  }
+
+  .admin-header .site-menu--admin .nav-link {
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .admin-header .site-menu__auth--admin {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .admin-signout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 11px 17px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: linear-gradient(
+      135deg,
+      #ef4444,
+      #dc2626
+    );
+
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition: all 0.25s ease;
+  }
+
+  .admin-signout-btn:hover {
+    background: linear-gradient(
+      135deg,
+      #dc2626,
+      #b91c1c
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3);
+  }
+
+}
+
+/* =========================================
+   DESKTOP NAVIGATION
+========================================= */
+
+@media (min-width: 76rem) {
+
+  .site-header .menu-button {
+    display: none !important;
+  }
+
+  .site-header .site-menu {
+    position: static !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+
+    gap: 0.15rem;
+
+    inline-size: auto !important;
+    max-inline-size: none !important;
+
+    block-size: auto !important;
+    max-block-size: none !important;
+
+    overflow: visible !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .site-header .site-menu__divider {
+    display: none;
+  }
+
+  .site-header .nav-link {
+    padding-inline: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+}
+
+/* =========================================
+   COMPACT NAVIGATION SPACING
+========================================= */
+
+.site-header.is-wide .site-menu {
+  gap: 2px !important;
+}
+
+.site-header.is-wide .nav-link {
+  gap: 4px !important;
+
+  padding: 8px 9px !important;
+
+  font-size: 0.82rem !important;
+  letter-spacing: 0 !important;
+
+  white-space: nowrap;
+}
+
+.site-header.is-wide .site-menu__auth {
+  gap: 5px !important;
+  margin-left: 5px !important;
+}
+
+/* =========================================
+   ADMIN NAVIGATION SPACING
+========================================= */
+
+.admin-header .site-menu--admin {
+  gap: 3px !important;
+}
+
+.admin-header .site-menu--admin .nav-link {
+  padding: 8px 10px !important;
+}
+
+/* =========================================
+   DARK MODE NAVBAR
+========================================= */
+
+html[data-theme="dark"] .site-header {
+  background: #080f20;
+  border-bottom-color: #263b62;
+}
+
+html[data-theme="dark"] .site-brand__text strong {
+  color: #f3f6ff;
+}
+
+html[data-theme="dark"] .site-brand__text span {
+  color: #a9caff;
+}
+
+html[data-theme="dark"] .site-menu {
+  background: #111b33;
+  border-color: #334466;
+  color: #f3f6ff;
+}
+
+html[data-theme="dark"] .site-menu__divider {
+  background: #334466;
+}
+
+html[data-theme="dark"] .nav-link {
+  color: #dbe7ff;
+}
+
+html[data-theme="dark"] .nav-link:hover {
+  background: #263b62;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .nav-link--active,
+html[data-theme="dark"] .nav-link--active:hover {
+  background: #4169e1;
+  color: #ffffff;
+}
+
+/* DARK PROFILE BADGE */
+
+html[data-theme="dark"] .navbar-user-profile {
+  background: #14213d;
+  border-color: #334a70;
+}
+
+html[data-theme="dark"] .navbar-user-profile:hover {
+  background: #1b2d50;
+  border-color: #5279c5;
+}
+
+html[data-theme="dark"] .navbar-user-info strong {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .navbar-user-info span {
+  color: #a9caff;
+}
+
+/* DARK SIGN OUT */
+
+html[data-theme="dark"] .site-menu__auth--member .btn-secondary {
+  background: #1e335a;
+  border-color: #405781;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .site-menu__auth--member .btn-secondary:hover {
+  background: #4169e1;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .site-header.is-wide .nav-link {
+    padding: 7px 6px !important;
+    font-size: 0.76rem !important;
+  }
+
+  .navbar-user-info strong {
+    max-width: 110px;
+  }
+
+}
+
+@media (max-width: 900px) {
+
+  .site-menu {
+    gap: 6px !important;
+  }
+
+  .nav-link {
+    padding: 9px 11px !important;
+  }
+
+}
+
+/* =========================================
+   MOBILE NAVBAR
+========================================= */
+
+@media (max-width: 600px) {
+
+  .site-header .site-brand {
+    gap: 0.55rem;
+  }
+
+  .site-header .site-brand__logo,
+  .site-header .site-brand__crest {
+    --logo-size: 42px !important;
+  }
+
+  .site-header .site-brand__text strong {
+    font-size: 1rem;
+  }
+
+  .site-header .site-brand__text span {
+    white-space: normal;
+
+    max-inline-size: 10rem;
+
+    font-size: 0.65rem;
+    line-height: 1.2;
+  }
+
+  .navbar-user-profile {
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .navbar-user-avatar {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .navbar-user-info span {
+    font-size: 8px;
+  }
+
+  .navbar-user-info strong {
+    max-width: 75px;
+    font-size: 10px;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+
+    flex-basis: 36px;
+  }
+
+  .header-inner {
+    gap: 7px;
+  }
+
+}
+
+/* =========================================
+   VERY SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .site-header .site-brand__text strong {
+    font-size: 0.88rem;
+  }
+
+  .site-header .site-brand__text span {
+    max-inline-size: 8rem;
+    font-size: 0.58rem;
+  }
+
+  .navbar-user-info strong {
+    max-width: 60px;
+  }
+
+  .navbar-user-profile {
+    gap: 4px;
+  }
+
+}
+
+/* =========================================
+   FORCED COLORS
+========================================= */
+
+@media (forced-colors: active) {
+
+  .nav-link--active {
+    outline: 2px solid Highlight;
+  }
+
+}
+
+/* =========================================
+   THEME TRANSITIONS
+========================================= */
+
+html,
+body,
+#root {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+@media (min-width: 76rem) {
+  .site-header .site-header__inner {
+    justify-content: flex-end;
+  }
+
+  .site-header .site-brand {
+    margin-right: auto;
+  }
+
+  .site-header .site-menu {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    margin-right: 24px;
+  }
+}

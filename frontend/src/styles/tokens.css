@@ -1,0 +1,349 @@
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* =========================================
+       TYPOGRAPHY
+    ========================================= */
+
+    --font-sans: 'Inter', system-ui, -apple-system,
+      BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    --font-display: 'Plus Jakarta Sans', 'Inter',
+      system-ui, sans-serif;
+
+    --font-mono: 'JetBrains Mono', ui-monospace,
+      SFMono-Regular, Menlo, Consolas, monospace;
+
+
+    /* =========================================
+       UNIVERSITY BRAND COLORS
+    ========================================= */
+
+    --palette-navy-700: #12275e;
+    --palette-navy-600: #1b3a85;
+    --palette-navy-500: #2a52b8;
+    --palette-navy-400: #6f93e6;
+
+    --palette-sky-50: #f1f5fd;
+    --palette-sky-100: #e3ebfb;
+    --palette-sky-200: #d5dff5;
+
+    --palette-gold-100: #fdf0c4;
+    --palette-gold-500: #d9a521;
+
+    --palette-white: #ffffff;
+
+
+    /* =========================================
+       UNIVERSITY THEME COLORS
+    ========================================= */
+
+    --university-navy: #071b59;
+    --university-blue: #1749a8;
+    --university-royal: #2859d9;
+    --university-sky: #48bfff;
+
+    --university-white: #ffffff;
+    --university-light: #f0f6ff;
+    --university-light-blue: #e3efff;
+
+    --university-text: #263b60;
+
+
+    /* =========================================
+       LIGHT MODE - BACKGROUNDS
+    ========================================= */
+
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-elevated: #ffffff;
+    --bg-surface-subtle: #f1f5fd;
+
+    --bg-accent-glow: #e3ebfb;
+    --bg-hero-grid: rgba(27, 58, 133, 0.06);
+
+
+    /* =========================================
+       LIGHT MODE - TEXT
+    ========================================= */
+
+    --text-primary: #0f1b3d;
+    --text-secondary: #34456f;
+    --text-muted: #55658f;
+
+    --text-on-accent: #ffffff;
+
+
+    /* =========================================
+       LIGHT MODE - ACCENTS
+    ========================================= */
+
+    --accent-primary: #1b3a85;
+    --accent-primary-hover: #12275e;
+    --accent-primary-soft: #e3ebfb;
+    --accent-primary-text: #1b3a85;
+
+
+    /* =========================================
+       STATUS COLORS
+    ========================================= */
+
+    --status-available-bg: #ecfdf5;
+    --status-available-text: #047857;
+    --status-available-border: #6ee7b7;
+
+    --status-occupied-bg: #fef2f2;
+    --status-occupied-text: #b91c1c;
+    --status-occupied-border: #fca5a5;
+
+    --status-maintenance-bg: #fffbeb;
+    --status-maintenance-text: #b45309;
+    --status-maintenance-border: #fcd34d;
+
+
+    /* =========================================
+       BORDERS
+    ========================================= */
+
+    --border-subtle: #d5dff5;
+    --border-strong: #6f7fae;
+
+    --focus-ring: #1b3a85;
+
+
+    /* =========================================
+       SHADOWS
+    ========================================= */
+
+    --shadow-sm:
+      0 2px 6px rgba(27, 58, 133, 0.06);
+
+    --shadow-md:
+      0 10px 28px -6px rgba(27, 58, 133, 0.11);
+
+    --shadow-lg:
+      0 22px 48px -12px rgba(27, 58, 133, 0.16);
+
+
+    /* =========================================
+       SPACING
+    ========================================= */
+
+    --space-2xs: 0.25rem;
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    --space-3xl: 4.5rem;
+
+
+    /* =========================================
+       BORDER RADIUS
+    ========================================= */
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.375rem;
+    --radius-pill: 9999px;
+
+
+    /* =========================================
+       LAYOUT
+    ========================================= */
+
+    --container-max: 78rem;
+    --header-height: 4.5rem;
+
+
+    /* =========================================
+       TRANSITIONS
+    ========================================= */
+
+    --transition-fast:
+      160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --transition-normal:
+      250ms ease;
+
+    --transition-slow:
+      350ms ease;
+  }
+
+
+  /* =========================================
+     DARK MODE
+  ========================================= */
+
+  html[data-theme="dark"] {
+
+    color-scheme: dark;
+
+
+    /* BACKGROUNDS */
+
+    --bg-canvas: #080f20;
+    --bg-surface: #111b33;
+    --bg-surface-elevated: #192744;
+    --bg-surface-subtle: #1d2c4b;
+
+    --bg-accent-glow:
+      rgba(111, 147, 230, 0.16);
+
+    --bg-hero-grid:
+      rgba(147, 174, 240, 0.09);
+
+
+    /* TEXT */
+
+    --text-primary: #f3f6ff;
+    --text-secondary: #d3dcf5;
+    --text-muted: #a3b1d9;
+
+    --text-on-accent: #ffffff;
+
+
+    /* ACCENTS */
+
+    --accent-primary: #5b7fe8;
+    --accent-primary-hover: #7895f0;
+
+    --accent-primary-soft:
+      rgba(111, 147, 230, 0.2);
+
+    --accent-primary-text: #aebffa;
+
+
+    /* UNIVERSITY BRAND */
+
+    --university-navy: #aebffa;
+    --university-blue: #8eabff;
+    --university-royal: #7895f0;
+    --university-sky: #69caff;
+
+    --university-white: #ffffff;
+    --university-light: #111b33;
+    --university-light-blue: #192744;
+
+    --university-text: #d3dcf5;
+
+
+    /* STATUS COLORS */
+
+    --status-available-bg:
+      rgba(16, 185, 129, 0.16);
+
+    --status-available-text: #6ee7b7;
+    --status-available-border: #059669;
+
+
+    --status-occupied-bg:
+      rgba(239, 68, 68, 0.16);
+
+    --status-occupied-text: #fca5a5;
+    --status-occupied-border: #dc2626;
+
+
+    --status-maintenance-bg:
+      rgba(245, 158, 11, 0.16);
+
+    --status-maintenance-text: #fcd34d;
+    --status-maintenance-border: #d97706;
+
+
+    /* BORDERS */
+
+    --border-subtle: #2a3768;
+    --border-strong: #7d8fc4;
+
+    --focus-ring: #aebffa;
+
+
+    /* SHADOWS */
+
+    --shadow-sm:
+      0 1px 2px rgba(0, 0, 0, 0.35);
+
+    --shadow-md:
+      0 10px 26px -6px rgba(0, 0, 0, 0.48);
+
+    --shadow-lg:
+      0 20px 48px -12px rgba(0, 0, 0, 0.65);
+  }
+
+
+  /* =========================================
+     ACCESSIBILITY - FORCED COLORS
+  ========================================= */
+
+  @media (forced-colors: active) {
+
+    :root {
+
+      --bg-canvas: Canvas;
+      --bg-surface: Canvas;
+      --bg-surface-elevated: Canvas;
+      --bg-surface-subtle: Canvas;
+
+      --text-primary: CanvasText;
+      --text-secondary: CanvasText;
+      --text-muted: GrayText;
+
+      --accent-primary: Highlight;
+      --accent-primary-text: LinkText;
+
+      --border-subtle: CanvasText;
+      --border-strong: CanvasText;
+
+      --focus-ring: Highlight;
+    }
+  }
+}
+
+
+/* =========================================
+   GLOBAL THEME TRANSITIONS
+========================================= */
+
+html {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+body,
+#root {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+
+/* =========================================
+   DARK MODE COLOR SCHEME
+========================================= */
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  color-scheme: dark;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+
+/* =========================================
+   LIGHT MODE DEFAULT
+========================================= */
+
+html[data-theme="light"],
+html:not([data-theme]) {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #0f1b3d;
+}

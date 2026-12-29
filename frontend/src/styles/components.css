@@ -1,0 +1,420 @@
+@layer components {
+
+  /* =========================================
+     APP SHELL
+  ========================================= */
+
+  .app-shell {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 100dvh;
+
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+
+    transition:
+      background-color var(--transition-normal),
+      color var(--transition-normal);
+  }
+
+
+  /* =========================================
+     BUTTONS
+  ========================================= */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.5rem;
+
+    min-block-size: 2.75rem;
+
+    padding-block: 0.6rem;
+    padding-inline: 1.25rem;
+
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+
+  /* Primary Button */
+
+  .btn-primary {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
+
+    transform: translateY(-1px);
+  }
+
+
+  /* Secondary Button */
+
+  .btn-secondary {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+
+    border-color: var(--border-strong);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-surface-subtle);
+
+    border-color: var(--accent-primary);
+  }
+
+
+  /* Ghost Button */
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--bg-surface-subtle);
+    color: var(--text-primary);
+  }
+
+
+  /* Small Button */
+
+  .btn-sm {
+    min-block-size: 2.25rem;
+
+    padding-block: 0.4rem;
+    padding-inline: 0.85rem;
+
+    font-size: 0.875rem;
+  }
+
+
+  /* Disabled Button */
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+
+  /* =========================================
+     STATUS BADGES
+  ========================================= */
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 0.375rem;
+
+    padding-block: 0.25rem;
+    padding-inline: 0.65rem;
+
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    white-space: nowrap;
+  }
+
+
+  /* Available */
+
+  .status-badge--available {
+    background-color: var(--status-available-bg);
+    color: var(--status-available-text);
+
+    border-color: var(--status-available-border);
+  }
+
+
+  /* Occupied */
+
+  .status-badge--occupied {
+    background-color: var(--status-occupied-bg);
+    color: var(--status-occupied-text);
+
+    border-color: var(--status-occupied-border);
+  }
+
+
+  /* Maintenance */
+
+  .status-badge--maintenance {
+    background-color: var(--status-maintenance-bg);
+    color: var(--status-maintenance-text);
+
+    border-color: var(--status-maintenance-border);
+  }
+
+
+  /* =========================================
+     CARD SURFACES
+  ========================================= */
+
+  .surface-card {
+    background-color: var(--bg-surface);
+
+    color: var(--text-primary);
+
+    border: 1px solid var(--border-subtle);
+
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    transition:
+      background-color var(--transition-normal),
+      border-color var(--transition-normal),
+      box-shadow var(--transition-normal),
+      color var(--transition-normal);
+  }
+
+
+  /* =========================================
+     PAGE LAYOUT
+  ========================================= */
+
+  .page-shell {
+    padding-block: var(--space-2xl);
+
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+
+    min-block-size: 100%;
+  }
+
+
+  .page-header-banner {
+    display: flex;
+    flex-wrap: wrap;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-md);
+
+    padding-block-end: var(--space-lg);
+    margin-block-end: var(--space-xl);
+
+    border-block-end: 1px solid var(--border-subtle);
+  }
+
+
+  /* =========================================
+     EYEBROW LABEL
+  ========================================= */
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 0.4rem;
+
+    padding-block: 0.3rem;
+    padding-inline: 0.75rem;
+
+    border-radius: var(--radius-pill);
+
+    background-color: var(--accent-primary-soft);
+    color: var(--accent-primary-text);
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+
+  /* =========================================
+     STARTER PANEL
+  ========================================= */
+
+  .starter-panel {
+    padding: var(--space-xl);
+
+    display: grid;
+    gap: var(--space-md);
+
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+  }
+
+
+  .starter-panel__meta {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: var(--space-sm);
+
+    align-items: center;
+  }
+
+
+  /* =========================================
+     FORM CARD
+  ========================================= */
+
+  .form-card {
+    max-inline-size: 29rem;
+
+    margin-inline: auto;
+
+    padding: var(--space-xl);
+
+    display: grid;
+    gap: var(--space-lg);
+
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-md);
+  }
+
+
+  /* =========================================
+     FORM FIELDS
+  ========================================= */
+
+  .field-group {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+
+  .field-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    color: var(--text-primary);
+  }
+
+
+  .field-hint {
+    font-size: 0.82rem;
+
+    color: var(--text-muted);
+  }
+
+
+  .field-input {
+    inline-size: 100%;
+
+    min-block-size: 2.75rem;
+
+    padding-block: 0.55rem;
+    padding-inline: 0.85rem;
+
+    border-radius: var(--radius-sm);
+
+    border: 1px solid var(--border-strong);
+
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast),
+      box-shadow var(--transition-fast);
+  }
+
+
+  .field-input::placeholder {
+    color: var(--text-muted);
+  }
+
+
+  .field-input:focus-visible {
+    border-color: var(--accent-primary);
+  }
+
+
+  /* =========================================
+     DARK MODE FORM SUPPORT
+  ========================================= */
+
+  html[data-theme="dark"] .field-input,
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] textarea,
+  html[data-theme="dark"] select {
+
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+
+    border-color: var(--border-subtle);
+  }
+
+
+  html[data-theme="dark"] .field-input::placeholder,
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+
+    color: var(--text-muted);
+  }
+
+
+  /* =========================================
+     DARK MODE CARD SUPPORT
+  ========================================= */
+
+  html[data-theme="dark"] .surface-card,
+  html[data-theme="dark"] .starter-panel,
+  html[data-theme="dark"] .form-card {
+
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+
+    border-color: var(--border-subtle);
+  }
+
+
+  /* =========================================
+     ACCESSIBILITY
+  ========================================= */
+
+  @media (forced-colors: active) {
+
+    .btn-primary,
+    .status-badge,
+    .surface-card {
+
+      border: 1px solid CanvasText;
+    }
+  }
+
+}

@@ -1,0 +1,275 @@
+/* =====================================================
+   UNIVERSITY IT CENTRE - HOME PAGE GLOBAL SECTIONS
+   LIGHT MODE + DARK MODE
+===================================================== */
+
+@layer components {
+
+  .home-page {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-canvas, #f5f8ff);
+    color: var(--text-primary, #172b4d);
+    transition: background .3s ease, color .3s ease;
+  }
+
+  .home-page section {
+    scroll-margin-top: 90px;
+  }
+
+  .section-block {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    transition: background .3s ease;
+  }
+
+  .section-block:nth-child(even) {
+    background: var(--bg-surface-subtle, #edf4ff);
+  }
+
+  .section-title {
+    color: var(--text-primary, #102e68);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 850;
+    line-height: 1.2;
+  }
+
+  .section-description {
+    max-width: 680px;
+    color: var(--text-secondary, #64748b);
+    line-height: 1.8;
+  }
+
+  .hero-section {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #07183f, #123d91, #2563eb);
+    color: #fff;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .hero-copy {
+    max-width: 650px;
+  }
+
+  .hero-lead {
+    color: var(--text-secondary, #52647f);
+    line-height: 1.8;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .hero-stat-item {
+    padding: 20px;
+    border: 1px solid var(--border-default, #e0eaff);
+    border-radius: 16px;
+    background: var(--bg-surface, #fff);
+    color: var(--text-primary, #172b4d);
+    box-shadow: var(--shadow-sm, 0 8px 24px rgba(19,52,112,.07));
+    transition: background .3s ease, border-color .3s ease;
+  }
+
+  .tiers-grid,
+  .steps-grid,
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .tier-card,
+  .step-card,
+  .module-card {
+    padding: 24px;
+    border: 1px solid var(--border-default, #e0eaff);
+    border-radius: 18px;
+    background: var(--bg-surface, #fff);
+    color: var(--text-primary, #172b4d);
+    box-shadow: var(--shadow-sm, 0 8px 25px rgba(19,52,112,.06));
+    transition: transform .25s ease, box-shadow .25s ease,
+      background .3s ease, border-color .3s ease;
+  }
+
+  .tier-card:hover,
+  .step-card:hover,
+  .module-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md, 0 16px 35px rgba(19,52,112,.12));
+  }
+
+  .info-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 35px;
+  }
+
+  .hours-card {
+    padding: 25px;
+    border: 1px solid var(--border-default, #dce8ff);
+    border-radius: 18px;
+    background: var(--bg-surface, #fff);
+    color: var(--text-primary, #172b4d);
+    box-shadow: var(--shadow-sm, 0 10px 30px rgba(19,52,112,.07));
+    transition: background .3s ease, border-color .3s ease;
+  }
+
+  .cta-banner {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(30px, 5vw, 55px);
+    border-radius: 22px;
+    color: #fff;
+    background: linear-gradient(115deg, #07183f, #123d91, #2563eb);
+    box-shadow: 0 15px 35px rgba(19,52,112,.18);
+  }
+
+  .cta-banner h2,
+  .cta-banner h3 {
+    color: #fff;
+  }
+
+  .cta-banner p {
+    color: rgba(255,255,255,.82);
+  }
+
+  .hs-about__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid var(--border-default, #d9e6ff);
+    border-radius: 50px;
+    background: var(--bg-surface-subtle, #eaf2ff);
+    color: var(--accent-primary, #1645aa);
+    font-size: .8rem;
+    font-weight: 750;
+    transition: background .3s ease, color .3s ease;
+  }
+
+  .home-page img {
+    max-width: 100%;
+  }
+
+  .home-page a {
+    transition: color .2s ease;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .info-split {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tiers-grid,
+    .steps-grid,
+    .modules-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-stats,
+    .tiers-grid,
+    .steps-grid,
+    .modules-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+    }
+
+    .cta-banner {
+      padding: 25px 20px;
+    }
+  }
+}
+
+/* =====================================================
+   DARK MODE - HOME PAGE
+===================================================== */
+
+html[data-theme="dark"] .home-page {
+  background: var(--bg-canvas, #080f20);
+  color: var(--text-primary, #f3f6ff);
+}
+
+html[data-theme="dark"] .home-page .section-block:nth-child(even) {
+  background: var(--bg-surface-subtle, #1d2c4b);
+}
+
+html[data-theme="dark"] .home-page .section-title {
+  color: var(--text-primary, #f3f6ff);
+}
+
+html[data-theme="dark"] .home-page .section-description {
+  color: var(--text-secondary, #d3dcf5);
+}
+
+html[data-theme="dark"] .home-page .hero-lead {
+  color: #d3dcf5;
+}
+
+html[data-theme="dark"] .home-page .hero-stat-item {
+  background: var(--bg-surface, #111b33);
+  color: var(--text-primary, #f3f6ff);
+  border-color: var(--border-default, #334466);
+}
+
+html[data-theme="dark"] .home-page .tier-card,
+html[data-theme="dark"] .home-page .step-card,
+html[data-theme="dark"] .home-page .module-card,
+html[data-theme="dark"] .home-page .hours-card {
+  background: var(--bg-surface, #111b33);
+  color: var(--text-primary, #f3f6ff);
+  border-color: var(--border-default, #334466);
+}
+
+html[data-theme="dark"] .home-page .tier-card:hover,
+html[data-theme="dark"] .home-page .step-card:hover,
+html[data-theme="dark"] .home-page .module-card:hover {
+  background: var(--bg-surface-elevated, #192744);
+}
+
+html[data-theme="dark"] .home-page .hs-about__badge {
+  background: var(--bg-surface-elevated, #192744);
+  color: #9db8ff;
+  border-color: #3b5280;
+}
+
+html[data-theme="dark"] .home-page p,
+html[data-theme="dark"] .home-page li,
+html[data-theme="dark"] .home-page span {
+  color: inherit;
+}
+
+html[data-theme="dark"] .home-page .hero-section,
+html[data-theme="dark"] .home-page .cta-banner {
+  color: #fff;
+}
+
+html[data-theme="dark"] .home-page .hero-section p,
+html[data-theme="dark"] .home-page .cta-banner p {
+  color: rgba(255,255,255,.85);
+}

@@ -1,0 +1,380 @@
+@layer reset, tokens, base, components, utilities;
+
+/* =========================================
+   RESET
+========================================= */
+
+@layer reset {
+  html {
+    box-sizing: border-box;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body,
+  header,
+  nav,
+  main,
+  section,
+  article,
+  aside,
+  footer,
+  div,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol,
+  li,
+  figure,
+  figcaption,
+  blockquote,
+  form,
+  fieldset,
+  input,
+  select,
+  textarea,
+  button,
+  a,
+  span,
+  table,
+  dialog {
+    box-sizing: inherit;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  figure,
+  blockquote {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+
+/* =========================================
+   BASE
+========================================= */
+
+@layer base {
+
+  body {
+    min-block-size: 100dvh;
+
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+
+    overflow-x: clip;
+
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+
+
+  /* HEADINGS */
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+
+    color: var(--text-primary);
+
+    transition: color 250ms ease;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.35rem + 2.4vw, 3.35rem);
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+    font-weight: 700;
+  }
+
+
+  /* LINKS */
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+  }
+
+
+  /* ACCESSIBILITY */
+
+  :where(
+    a:any-link,
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex]
+  ):focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+
+  /* REDUCED MOTION */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    :where(*, *::before, *::after) {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+
+/* =========================================
+   UTILITIES
+========================================= */
+
+@layer utilities {
+
+  .container {
+    inline-size: min(100% - 2rem, var(--container-max));
+    margin-inline: auto;
+  }
+
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+
+    inline-size: 1px !important;
+    block-size: 1px !important;
+
+    margin: -1px !important;
+    padding: 0 !important;
+
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+
+  .skip-link {
+    position: fixed;
+
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+
+    z-index: 1000;
+
+    padding-block: 0.65rem;
+    padding-inline: 1rem;
+
+    border-radius: var(--radius-sm);
+
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+}
+
+
+/* =========================================
+   UNIVERSITY HEADING
+========================================= */
+
+.university-heading {
+  font-size: clamp(32px, 5vw, 55px);
+
+  font-weight: 900;
+  text-align: center;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #071952,
+    #088395
+  );
+
+  padding: 30px 20px;
+
+  border-radius: 15px;
+
+  letter-spacing: 1.5px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+
+  margin-bottom: 20px;
+}
+
+
+/* =========================================
+   IT CENTER HEADING
+========================================= */
+
+.it-center-heading {
+  font-size: clamp(24px, 3vw, 36px);
+
+  font-weight: 800;
+  text-align: center;
+
+  color: var(--university-navy);
+
+  margin: 20px 0;
+
+  transition: color 250ms ease;
+}
+
+
+/* =========================================
+   GLOBAL THEME SUPPORT
+========================================= */
+
+html,
+body,
+#root {
+  min-height: 100%;
+
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+
+/* LIGHT MODE */
+
+html[data-theme="light"],
+html:not([data-theme]) {
+
+  color-scheme: light;
+
+  background-color: #ffffff;
+}
+
+
+/* DARK MODE */
+
+html[data-theme="dark"] {
+
+  color-scheme: dark;
+
+  background-color: var(--bg-canvas);
+}
+
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+
+  border-color: var(--border-subtle);
+}
+
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+
+  color: var(--text-muted);
+}
+
+
+/* =========================================
+   DIALOGS
+========================================= */
+
+html[data-theme="dark"] dialog {
+
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-subtle);
+}
+
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+
+  width: 0 !important;
+}
