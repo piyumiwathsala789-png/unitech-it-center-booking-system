@@ -1,16 +1,33 @@
 import mongoose from 'mongoose';
 
-export async function connectDatabase(mongoUri) {
-  if (!mongoUri) {
-    throw new Error('MONGODB_URI is missing. Set it in backend/.env before starting the server.');
+let cached = globalThis.__mongooseCache;
+if (!cached) {
+  cached = globalThis.__mongooseCache = { conn: null, promise: null };
+}
+
+export async function connectDatabase(uri = process.env.MONGODB_URI) {
+  if (!uri) {
+    throw new Error('MONGODB_URI is not set');
   }
 
-  mongoose.set('strictQuery', true);
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
 
-  const connection = await mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 5000,
-  });
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 20000,
+        maxPoolSize: 10,
+      })
+      .then((m) => m.connection)
+      .catch((err) => {
+        cached.promise = null;
+        throw err;
+      });
+  }
 
- console.log(`MongoDB connected: ${connection.connection.host}/${connection.connection.name}`);
-  return connection;
+  cached.conn = await cached.promise;
+  return cached.conn;
 }

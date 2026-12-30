@@ -3,6 +3,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
+import { connectDatabase } from './config/db.js';
 
 const app = express();
 
@@ -43,6 +44,19 @@ app.get('/api/health', (_req, res) => {
     service: 'UniTech IT Center Booking API',
     runtime: 'Node.js + Express + MongoDB',
   });
+});
+
+// Ensure MongoDB is connected before running any database-backed /api routes
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health' || req.method === 'OPTIONS') {
+    return next();
+  }
+  try {
+    await connectDatabase();
+    return next();
+  } catch (err) {
+    return next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
