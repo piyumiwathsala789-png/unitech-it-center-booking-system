@@ -12,6 +12,17 @@ import {
 import { labApi } from '../services/api';
 import './LabLivePreview.css';
 
+/* Get today's date in Sri Lanka */
+function getSriLankaToday() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/* Status icon */
 function getStatusIcon(status) {
   if (status === 'available') {
     return <CheckCircle2 size={15} aria-hidden="true" />;
@@ -24,6 +35,7 @@ function getStatusIcon(status) {
   return <Wrench size={15} aria-hidden="true" />;
 }
 
+/* Status label */
 function getStatusLabel(status) {
   if (status === 'available') return 'Available';
   if (status === 'occupied') return 'Occupied';
@@ -40,9 +52,14 @@ export default function LabLivePreview() {
 
     async function fetchLabAvailability() {
       try {
+        const today = getSriLankaToday();
+
         const [zoneData, pcData] = await Promise.all([
           labApi.getZones(),
-          labApi.getPcs('?view=upcoming'),
+
+          labApi.getPcs(
+            `?date=${today}&startTime=00:00&endTime=23:59`
+          ),
         ]);
 
         if (cancelled) return;
@@ -63,7 +80,7 @@ export default function LabLivePreview() {
           ? pcData.items
           : [];
 
-        // Create a map using PC code, ID and resource ID.
+        /* Create PC lookup map */
         const pcMap = new Map();
 
         pcList.forEach((pc) => {
@@ -80,7 +97,7 @@ export default function LabLivePreview() {
           }
         });
 
-        // Update all 50 computers with live booking status.
+        /* Update computer availability */
         const units = (backendLab.units || []).map((resource) => {
           const code = String(
             resource.code || resource._id || resource.id
@@ -152,7 +169,10 @@ export default function LabLivePreview() {
 
     fetchLabAvailability();
 
-    const interval = setInterval(fetchLabAvailability, 30000);
+    const interval = setInterval(
+      fetchLabAvailability,
+      30000
+    );
 
     return () => {
       cancelled = true;
