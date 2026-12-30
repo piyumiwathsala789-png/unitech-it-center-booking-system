@@ -147,16 +147,9 @@ function useHomeStats() {
 
     const load = async () => {
       try {
-        const win = currentWindow();
-
-        const query =
-          `?date=${win.date}` +
-          `&startTime=${win.startTime}` +
-          `&endTime=${win.endTime}`;
-
         const [pcs, center] =
           await Promise.allSettled([
-            labApi.getPcs(query),
+            labApi.getPcs(),
             labApi.getStats(),
           ]);
 
@@ -164,7 +157,6 @@ function useHomeStats() {
 
         setStats({
           loading: false,
-          caption: win.caption,
 
           pcs:
             pcs.status === 'fulfilled'
@@ -182,7 +174,6 @@ function useHomeStats() {
         if (!cancelled) {
           setStats({
             loading: false,
-            caption: 'Live availability',
             pcs: null,
             center: null,
           });
@@ -204,13 +195,6 @@ function useHomeStats() {
 }
 
 
-function ratio(summary) {
-  return summary
-    ? `${summary.available} / ${summary.total}`
-    : '—';
-}
-
-
 /* HOME PAGE */
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
@@ -220,8 +204,10 @@ export default function HomePage() {
   const statItems = [
     {
       label: 'Available Computers',
-      value: ratio(stats.pcs),
-      caption: stats.caption,
+      value: stats.center
+        ? `${stats.center.availablePCs} / ${stats.center.totalPCs}`
+        : '—',
+      caption: 'today',
       Icon: Monitor,
       tone: 'green',
     },
@@ -247,7 +233,6 @@ export default function HomePage() {
 
   const noLiveData =
     !stats.loading &&
-    !stats.pcs &&
     !stats.center;
 
   return (
