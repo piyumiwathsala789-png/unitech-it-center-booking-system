@@ -157,9 +157,8 @@ function useHomeStats() {
           `&startTime=${win.startTime}` +
           `&endTime=${win.endTime}`;
 
-        const [seats, pcs, center] =
+        const [ pcs, center] =
           await Promise.allSettled([
-            labApi.getSeats(query),
             labApi.getPcs(query),
             labApi.getStats(),
           ]);
