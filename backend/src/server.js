@@ -2,19 +2,25 @@ import 'dotenv/config';
 import app from './app.js';
 import { connectDatabase } from './config/db.js';
 
-const PORT = Number(process.env.PORT) || 5000;
+let databaseConnection;
 
-async function startServer() {
+async function handler(req, res) {
   try {
-    await connectDatabase(process.env.MONGODB_URI);
+    if (!databaseConnection) {
+      databaseConnection = connectDatabase(process.env.MONGODB_URI);
+    }
 
-    app.listen(PORT, () => {
-      console.log(`UniTech IT Center API running at http://localhost:${PORT}`);
-    });
+    await databaseConnection;
+    return app(req, res);
   } catch (error) {
-    console.error('Failed to start server:', error.message);
-    process.exit(1);
+    console.error('Backend error:', error.message);
+
+    databaseConnection = null;
+
+    return res.status(500).json({
+      message: 'Database connection failed',
+    });
   }
 }
 
-startServer();
+export default handler;
