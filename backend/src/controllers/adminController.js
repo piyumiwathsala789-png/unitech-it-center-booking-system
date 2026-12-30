@@ -9,10 +9,6 @@ import QRCode from 'qrcode';
 
 import { createHash } from 'crypto';
 
-// ==========================================
-// CONSTANTS
-// ==========================================
-
 const LAB_CODE = 'LAB-B';
 
 // ==========================================
@@ -40,6 +36,7 @@ function getColomboTime() {
 
 // ==========================================
 // ADMIN OVERVIEW
+// TODAY'S BOOKINGS ONLY
 // ==========================================
 
 export async function getAdminOverview(req, res, next) {
@@ -49,7 +46,6 @@ export async function getAdminOverview(req, res, next) {
     const [
       totalStudents,
       totalPcs,
-      availablePcs,
       maintenanceCount,
       todaysBookings,
       activeBookings,
@@ -58,41 +54,52 @@ export async function getAdminOverview(req, res, next) {
       resources,
       bookedResources,
     ] = await Promise.all([
+
+      // Total students
       User.countDocuments({
         role: 'student',
       }),
 
+      // Total PCs in LAB-B
       Resource.countDocuments({
         resourceType: 'pc',
+        zoneCode: LAB_CODE,
       }),
 
+      // PCs under maintenance
       Resource.countDocuments({
         resourceType: 'pc',
-        status: 'available',
-      }),
-
-      Resource.countDocuments({
-        resourceType: 'pc',
+        zoneCode: LAB_CODE,
         status: 'maintenance',
       }),
 
+      // Today's total bookings only
       Booking.countDocuments({
         date: today,
+        zoneCode: LAB_CODE,
       }),
 
+      // Today's active bookings only
       Booking.countDocuments({
         date: today,
+        zoneCode: LAB_CODE,
         status: {
           $in: ['confirmed', 'checked_in'],
         },
       }),
 
+      // Today's cancelled bookings
       Booking.countDocuments({
         date: today,
+        zoneCode: LAB_CODE,
         status: 'cancelled',
       }),
 
-      Booking.find()
+      // Today's recent bookings only
+      Booking.find({
+        date: today,
+        zoneCode: LAB_CODE,
+      })
         .populate(
           'user',
           'fullName studentId email department'
@@ -107,8 +114,10 @@ export async function getAdminOverview(req, res, next) {
         .limit(20)
         .lean(),
 
+      // LAB-B PC resources
       Resource.find({
         resourceType: 'pc',
+        zoneCode: LAB_CODE,
       })
         .sort({
           zoneCode: 1,
@@ -116,20 +125,62 @@ export async function getAdminOverview(req, res, next) {
         })
         .lean(),
 
+      // PCs booked today
       Booking.distinct('resourceCode', {
         date: today,
+        zoneCode: LAB_CODE,
         status: {
           $in: ['confirmed', 'checked_in'],
         },
       }),
     ]);
 
+    // ======================================
+    // CALCULATE LIVE PC AVAILABILITY
+    // ======================================
+
+    const bookedCodes = new Set(
+      bookedResources.map((code) =>
+        String(code).toUpperCase()
+      )
+    );
+
+    const updatedResources = resources.map((resource) => {
+      const isBookedToday = bookedCodes.has(
+        String(resource.code).toUpperCase()
+      );
+
+      let liveStatus = 'available';
+
+      if (resource.status === 'maintenance') {
+        liveStatus = 'maintenance';
+      } else if (isBookedToday) {
+        liveStatus = 'booked';
+      }
+
+      return {
+        ...resource,
+        isBookedToday,
+        liveStatus,
+      };
+    });
+
+    // Count available PCs
+    const availablePcs = updatedResources.filter(
+      (resource) => resource.liveStatus === 'available'
+    ).length;
+
+    // Count booked PCs
+    const bookedPcs = updatedResources.filter(
+      (resource) => resource.liveStatus === 'booked'
+    ).length;
+
     return res.json({
       metrics: {
         totalStudents,
         totalPcs,
         availablePcs,
-        bookedPcs: bookedResources.length,
+        bookedPcs,
         maintenanceCount,
         todaysBookings,
         activeBookings,
@@ -137,15 +188,17 @@ export async function getAdminOverview(req, res, next) {
       },
 
       recentBookings,
-      resources,
+
+      resources: updatedResources,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// ALL BOOKINGS
+// LIST ALL BOOKINGS
 // ==========================================
 
 export async function listAllBookings(req, res, next) {
@@ -189,6 +242,7 @@ export async function listAllBookings(req, res, next) {
       total: bookings.length,
       bookings,
     });
+
   } catch (error) {
     return next(error);
   }
@@ -221,11 +275,7 @@ export async function updateBookingStatus(req, res, next) {
       },
     };
 
-    // INVALIDATE QR WHEN BOOKING IS CLOSED
-
-    if (
-      ['completed', 'cancelled'].includes(status)
-    ) {
+    if (['completed', 'cancelled'].includes(status)) {
       updateOperation.$unset = {
         qrToken: 1,
       };
@@ -258,13 +308,14 @@ export async function updateBookingStatus(req, res, next) {
       message: `Booking ${booking.bookingCode} updated to ${status}.`,
       booking,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// STUDENT MANAGEMENT
+// LIST STUDENTS
 // ==========================================
 
 export async function listStudents(req, res, next) {
@@ -353,7 +404,6 @@ export async function listStudents(req, res, next) {
 
     const result = students.map((student) => ({
       ...student,
-
       totalBookings:
         countMap.get(String(student._id)) || 0,
     }));
@@ -362,6 +412,7 @@ export async function listStudents(req, res, next) {
       total: result.length,
       students: result,
     });
+
   } catch (error) {
     return next(error);
   }
@@ -397,6 +448,7 @@ export async function getAdminReports(req, res, next) {
       resourceUsage,
       resourceSummary,
     ] = await Promise.all([
+
       Booking.countDocuments({
         date: {
           $gte: from,
@@ -506,13 +558,14 @@ export async function getAdminReports(req, res, next) {
       mostUsedPcs: resourceUsage,
       resourceSummary,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// ADD PC
+// CREATE RESOURCE
 // ==========================================
 
 export async function createResource(req, res, next) {
@@ -584,13 +637,14 @@ export async function createResource(req, res, next) {
       message: `${resource.code} added successfully.`,
       resource,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// UPDATE PC / MAINTENANCE
+// UPDATE RESOURCE STATUS
 // ==========================================
 
 export async function updateResourceStatus(req, res, next) {
@@ -608,8 +662,7 @@ export async function updateResourceStatus(req, res, next) {
         !['available', 'maintenance'].includes(status)
       ) {
         return res.status(400).json({
-          message:
-            'Status must be available or maintenance.',
+          message: 'Status must be available or maintenance.',
         });
       }
 
@@ -653,14 +706,14 @@ export async function updateResourceStatus(req, res, next) {
       message: `${resource.code} updated.`,
       resource,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// LEGACY IT CENTRE QR GENERATOR
-// OLD WORKFLOW - KEPT FOR COMPATIBILITY
+// GENERATE IT CENTRE QR
 // ==========================================
 
 export async function generateItCentreQr(req, res, next) {
@@ -688,23 +741,20 @@ export async function generateItCentreQr(req, res, next) {
       qrImage,
       expiresIn: 600,
     });
+
   } catch (error) {
     return next(error);
   }
 }
 
 // ==========================================
-// ADMIN SCAN STUDENT QR
-// ONLY LATEST CREATED BOOKING QR IS VALID
+// SCAN STUDENT QR
+// CHECK-IN / CHECK-OUT
 // ==========================================
 
 export async function scanStudentQr(req, res, next) {
   try {
     const { qrToken } = req.body;
-
-    // =====================================
-    // VALIDATE QR INPUT
-    // =====================================
 
     if (
       typeof qrToken !== 'string' ||
@@ -724,10 +774,6 @@ export async function scanStudentQr(req, res, next) {
 
     let payload;
 
-    // =====================================
-    // VERIFY JWT SIGNATURE AND EXPIRY
-    // =====================================
-
     try {
       payload = jwt.verify(qrToken, secret);
     } catch {
@@ -737,10 +783,6 @@ export async function scanStudentQr(req, res, next) {
           'QR code is invalid or expired. Please ask the student to refresh their QR code.',
       });
     }
-
-    // =====================================
-    // VALIDATE QR PAYLOAD
-    // =====================================
 
     if (
       payload.type !== 'student-booking' ||
@@ -755,14 +797,12 @@ export async function scanStudentQr(req, res, next) {
     }
 
     const today = getTodayDateString();
+
     const now = new Date();
+
     const currentTime = getColomboTime();
 
-    // =====================================
-    // FIND LATEST BOOKING
-    // INCLUDE ALL STATUSES AND DATES
-    // =====================================
-
+    // Find latest booking
     const latestBooking = await Booking.findOne({
       user: payload.studentId,
       zoneCode: LAB_CODE,
@@ -778,10 +818,6 @@ export async function scanStudentQr(req, res, next) {
       });
     }
 
-    // =====================================
-    // ONLY LATEST BOOKING IS ALLOWED
-    // =====================================
-
     if (
       latestBooking._id.toString() !== payload.bookingId
     ) {
@@ -791,10 +827,6 @@ export async function scanStudentQr(req, res, next) {
           'This QR code belongs to an older booking. Please use the latest booking QR code.',
       });
     }
-
-    // =====================================
-    // CHECK LATEST BOOKING STATUS
-    // =====================================
 
     if (
       !['confirmed', 'checked_in'].includes(
@@ -807,10 +839,6 @@ export async function scanStudentQr(req, res, next) {
           'The latest booking is no longer active. This QR code cannot be used.',
       });
     }
-
-    // =====================================
-    // VERIFY EXACT BOOKING QR TOKEN
-    // =====================================
 
     const tokenHash = hashQrToken(payload.qrToken);
 
@@ -838,10 +866,7 @@ export async function scanStudentQr(req, res, next) {
       });
     }
 
-    // =====================================
-    // VALIDATE BOOKING DATE
-    // =====================================
-
+    // Future booking
     if (booking.date > today) {
       return res.status(400).json({
         success: false,
@@ -850,6 +875,7 @@ export async function scanStudentQr(req, res, next) {
       });
     }
 
+    // Expired booking
     if (booking.date < today) {
       return res.status(400).json({
         success: false,
@@ -857,9 +883,9 @@ export async function scanStudentQr(req, res, next) {
       });
     }
 
-    // =====================================
-    // CHECK IN
-    // =====================================
+    // ======================================
+    // CHECK-IN
+    // ======================================
 
     if (booking.status === 'confirmed') {
 
@@ -923,9 +949,9 @@ export async function scanStudentQr(req, res, next) {
       });
     }
 
-    // =====================================
-    // CHECK OUT
-    // =====================================
+    // ======================================
+    // CHECK-OUT
+    // ======================================
 
     if (booking.status === 'checked_in') {
 
@@ -975,10 +1001,6 @@ export async function scanStudentQr(req, res, next) {
         booking: updatedBooking,
       });
     }
-
-    // =====================================
-    // INVALID BOOKING STATUS
-    // =====================================
 
     return res.status(400).json({
       success: false,

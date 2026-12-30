@@ -4,7 +4,6 @@ import Resource from '../models/Resource.js';
 import {
   getTodayDateString,
   validateBookingSlot,
-  timesOverlap,
   generateBookingCode,
 } from '../utils/timeSlots.js';
 
@@ -21,7 +20,10 @@ import {
 // ==========================================
 
 const LAB_CODE = 'LAB-B';
-const DEFAULT_PURPOSE = 'Academic coursework & lab practice';
+
+const DEFAULT_PURPOSE =
+  'Academic coursework & lab practice';
+
 const BOOKING_LOCK_DURATION = 2 * 60 * 1000;
 
 // ==========================================
@@ -49,6 +51,7 @@ function getColomboTime() {
 
 // ==========================================
 // CREATE BOOKING
+// ONE PC = ONE ACTIVE BOOKING PER DAY
 // ==========================================
 
 export async function createBooking(req, res, next) {
@@ -79,11 +82,14 @@ export async function createBooking(req, res, next) {
     ) {
       return res.status(400).json({
         success: false,
-        message: 'Resource, date, start time and end time are required.',
+        message:
+          'Resource, date, start time and end time are required.',
       });
     }
 
+    // ======================================
     // VALIDATE BOOKING SLOT
+    // ======================================
 
     const validation = validateBookingSlot({
       date,
@@ -100,7 +106,9 @@ export async function createBooking(req, res, next) {
 
     resourceId = requestedResourceId;
 
+    // ======================================
     // FIND RESOURCE
+    // ======================================
 
     const resource = await Resource.findOne({
       _id: resourceId,
@@ -118,13 +126,14 @@ export async function createBooking(req, res, next) {
     if (resource.status !== 'available') {
       return res.status(409).json({
         success: false,
-        message: 'This computer is currently under maintenance.',
+        message:
+          'This computer is currently under maintenance.',
       });
     }
 
-    // =====================================
+    // ======================================
     // ATOMIC RESOURCE LOCK
-    // =====================================
+    // ======================================
 
     lockToken = randomBytes(32).toString('hex');
 
@@ -171,41 +180,48 @@ export async function createBooking(req, res, next) {
     if (!lockedResource) {
       return res.status(409).json({
         success: false,
-        message: 'This computer is currently being booked. Please try again.',
+        message:
+          'This computer is currently being booked. Please try again.',
       });
     }
 
-    // =====================================
-    // CHECK EXISTING BOOKINGS
-    // =====================================
+    // ======================================
+    // CHECK EXISTING BOOKINGS FOR THE DAY
+    // ======================================
 
-    const existingBookings = await Booking.find({
+    const existingBooking = await Booking.findOne({
       resource: resourceId,
       date,
+      zoneCode: LAB_CODE,
       status: {
         $in: ['confirmed', 'checked_in'],
       },
-    }).select('startTime endTime');
-
-    const hasConflict = existingBookings.some((booking) =>
-      timesOverlap(
-        startTime,
-        endTime,
-        booking.startTime,
-        booking.endTime
-      )
+    }).select(
+      'bookingCode resourceCode date startTime endTime status'
     );
 
-    if (hasConflict) {
+    // ======================================
+    // PC ALREADY BOOKED TODAY
+    // ======================================
+
+    if (existingBooking) {
       return res.status(409).json({
         success: false,
-        message: 'This computer is already booked for the selected time.',
+        message:
+          `This computer (${lockedResource.code}) is already booked for ${date}. Please select another computer.`,
+        booking: {
+          bookingCode: existingBooking.bookingCode,
+          resourceCode: existingBooking.resourceCode,
+          date: existingBooking.date,
+          startTime: existingBooking.startTime,
+          endTime: existingBooking.endTime,
+        },
       });
     }
 
-    // =====================================
+    // ======================================
     // CREATE BOOKING
-    // =====================================
+    // ======================================
 
     const booking = await Booking.create({
       bookingCode: generateBookingCode(),
@@ -234,6 +250,10 @@ export async function createBooking(req, res, next) {
       status: 'confirmed',
     });
 
+    // ======================================
+    // POPULATE BOOKING
+    // ======================================
+
     const populatedBooking = await Booking.findById(
       booking._id
     )
@@ -251,9 +271,9 @@ export async function createBooking(req, res, next) {
 
   } finally {
 
-    // =====================================
+    // ======================================
     // RELEASE RESOURCE LOCK
-    // =====================================
+    // ======================================
 
     if (lockToken && resourceId) {
       try {
@@ -269,6 +289,7 @@ export async function createBooking(req, res, next) {
             },
           }
         );
+
       } catch (lockError) {
         console.error(
           'Failed to release booking lock:',
@@ -288,7 +309,8 @@ export async function getMyBookings(req, res, next) {
     if (req.user.role !== 'student') {
       return res.status(403).json({
         success: false,
-        message: 'Only students can view their bookings.',
+        message:
+          'Only students can view their bookings.',
       });
     }
 
@@ -324,7 +346,8 @@ export async function cancelBooking(req, res, next) {
     if (req.user.role !== 'student') {
       return res.status(403).json({
         success: false,
-        message: 'Only students can cancel bookings.',
+        message:
+          'Only students can cancel bookings.',
       });
     }
 
@@ -353,7 +376,8 @@ export async function cancelBooking(req, res, next) {
     if (!booking) {
       return res.status(404).json({
         success: false,
-        message: 'Booking not found or cannot be cancelled.',
+        message:
+          'Booking not found or cannot be cancelled.',
       });
     }
 
@@ -389,6 +413,7 @@ export async function getStudentDashboard(req, res, next) {
       totalPcs,
     ] = await Promise.all([
 
+      // Upcoming bookings
       Booking.find({
         user: req.user._id,
         zoneCode: LAB_CODE,
@@ -406,12 +431,14 @@ export async function getStudentDashboard(req, res, next) {
         })
         .lean(),
 
+      // Completed bookings
       Booking.countDocuments({
         user: req.user._id,
         zoneCode: LAB_CODE,
         status: 'completed',
       }),
 
+      // Total PCs
       Resource.countDocuments({
         resourceType: 'pc',
         zoneCode: LAB_CODE,
@@ -442,7 +469,8 @@ export async function generateStudentBookingQr(req, res, next) {
     if (req.user.role !== 'student') {
       return res.status(403).json({
         success: false,
-        message: 'Only students can generate booking QR codes.',
+        message:
+          'Only students can generate booking QR codes.',
       });
     }
 
@@ -453,7 +481,12 @@ export async function generateStudentBookingQr(req, res, next) {
     }
 
     const today = getTodayDateString();
+
     const currentTime = getColomboTime();
+
+    // ======================================
+    // FIND LATEST BOOKING
+    // ======================================
 
     const booking = await Booking.findOne({
       user: req.user._id,
@@ -476,10 +509,19 @@ export async function generateStudentBookingQr(req, res, next) {
       });
     }
 
-    if (!['confirmed', 'checked_in'].includes(booking.status)) {
+    // ======================================
+    // CHECK BOOKING STATUS
+    // ======================================
+
+    if (
+      !['confirmed', 'checked_in'].includes(
+        booking.status
+      )
+    ) {
       return res.status(200).json({
         success: true,
-        message: 'Your latest booking is not active.',
+        message:
+          'Your latest booking is not active.',
         qrCodes: [],
         qrImage: null,
         booking: null,
@@ -487,10 +529,15 @@ export async function generateStudentBookingQr(req, res, next) {
       });
     }
 
+    // ======================================
+    // CHECK EXPIRED BOOKING
+    // ======================================
+
     if (booking.date < today) {
       return res.status(200).json({
         success: true,
-        message: 'Your latest booking has expired.',
+        message:
+          'Your latest booking has expired.',
         qrCodes: [],
         qrImage: null,
         booking: null,
@@ -512,6 +559,10 @@ export async function generateStudentBookingQr(req, res, next) {
         expiresIn: 600,
       });
     }
+
+    // ======================================
+    // GENERATE SECURE QR TOKEN
+    // ======================================
 
     const rawQrToken = randomBytes(32).toString('hex');
 
@@ -535,15 +586,23 @@ export async function generateStudentBookingQr(req, res, next) {
     if (updated.matchedCount !== 1) {
       return res.status(409).json({
         success: false,
-        message: 'Booking could not be verified. Please refresh.',
+        message:
+          'Booking could not be verified. Please refresh.',
       });
     }
+
+    // ======================================
+    // SIGN JWT TOKEN
+    // ======================================
 
     const signedToken = jwt.sign(
       {
         type: 'student-booking',
+
         bookingId: booking._id.toString(),
+
         studentId: req.user._id.toString(),
+
         qrToken: rawQrToken,
       },
       secret,
@@ -552,23 +611,36 @@ export async function generateStudentBookingQr(req, res, next) {
       }
     );
 
+    // ======================================
+    // GENERATE QR IMAGE
+    // ======================================
+
     const qrImage = await QRCode.toDataURL(signedToken);
 
     const qrBooking = {
       bookingId: booking._id.toString(),
+
       bookingCode: booking.bookingCode,
+
       resourceCode: booking.resourceCode,
+
       date: booking.date,
+
       startTime: booking.startTime,
+
       endTime: booking.endTime,
+
       status: booking.status,
+
       qrImage,
+
       expiresIn: 600,
     };
 
     return res.status(200).json({
       success: true,
-      message: 'Latest booking QR generated successfully.',
+      message:
+        'Latest booking QR generated successfully.',
       qrCodes: [qrBooking],
       qrImage,
       booking: qrBooking,
