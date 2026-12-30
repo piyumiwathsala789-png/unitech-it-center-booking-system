@@ -2,25 +2,19 @@ import 'dotenv/config';
 import app from './app.js';
 import { connectDatabase } from './config/db.js';
 
-let databaseConnection;
+const PORT = Number(process.env.PORT) || 5000;
 
-async function handler(req, res) {
-  try {
-    if (!databaseConnection) {
-      databaseConnection = connectDatabase(process.env.MONGODB_URI);
-    }
+// Vercel Serverless වලදී Database එකට connect වෙන්න
+connectDatabase(process.env.MONGODB_URI).catch((error) => {
+  console.error('Database connection error:', error.message);
+});
 
-    await databaseConnection;
-    return app(req, res);
-  } catch (error) {
-    console.error('Backend error:', error.message);
-
-    databaseConnection = null;
-
-    return res.status(500).json({
-      message: 'Database connection failed',
-    });
-  }
+// Localhost (ඔයාගේ computer එකේ) run කරනකොට විතරක් app.listen() වැඩ කරන්න
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`UniTech IT Center API running at http://localhost:${PORT}`);
+  });
 }
 
-export default handler;
+// Vercel එකට app එක export කරන්න
+export default app;
