@@ -265,17 +265,56 @@ export async function getSeatAvailability(_req, res) {
 // GET /api/stats
 // ==========================================
 
+// ==========================================
+// GET /api/stats
+// TODAY'S BOOKINGS ONLY
+// ==========================================
+
 export async function getPublicStats(_req, res, next) {
   try {
     const today = getTodayDateString();
 
+    // Get all PCs
+    const resources = await Resource.find({
+      resourceType: 'pc',
+      zoneCode: LAB_CODE,
+    })
+      .select('_id status')
+      .lean();
+
+    const totalPCs = resources.length;
+
+    // Maintenance PCs
+    const maintenanceResources = resources.filter(
+      (resource) => resource.status === 'maintenance'
+    );
+
+    const maintenancePCs = maintenanceResources.length;
+
+    // PCs that can potentially be booked
+    const availableResources = resources.filter(
+      (resource) => resource.status !== 'maintenance'
+    );
+
+    const availableResourceIds = availableResources.map(
+      (resource) => resource._id
+    );
+
+    // Count today's active bookings only
     const [
+      bookedResourceIds,
       totalStudents,
       todayBookings,
-      totalPCs,
-      maintenancePCs,
       activeLab,
     ] = await Promise.all([
+      Booking.distinct('resource', {
+        resource: { $in: availableResourceIds },
+        date: today,
+        status: {
+          $in: ACTIVE_BOOKING_STATUSES,
+        },
+      }),
+
       User.countDocuments({
         role: 'student',
       }),
@@ -287,27 +326,22 @@ export async function getPublicStats(_req, res, next) {
         },
       }),
 
-      Resource.countDocuments({
-        resourceType: 'pc',
-        zoneCode: LAB_CODE,
-      }),
-
-      Resource.countDocuments({
-        resourceType: 'pc',
-        zoneCode: LAB_CODE,
-        status: 'maintenance',
-      }),
-
       LabZone.exists({
         code: LAB_CODE,
         isActive: true,
       }),
     ]);
 
+    // Available = Total - Maintenance - Today's booked PCs
+    const availablePCs = Math.max(
+      0,
+      totalPCs - maintenancePCs - bookedResourceIds.length
+    );
+
     return res.json({
       totalLabs: activeLab ? 1 : 0,
       totalPCs,
-      availablePCs: totalPCs - maintenancePCs,
+      availablePCs,
       maintenancePCs,
       totalStudents,
       todayBookings,
