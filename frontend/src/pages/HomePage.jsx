@@ -106,7 +106,6 @@ function currentWindow() {
   const toTime = (m) =>
     `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
-  // Before opening
   if (minutes < open) {
     return {
       date: localDate(0),
@@ -116,7 +115,6 @@ function currentWindow() {
     };
   }
 
-  // During opening hours
   if (minutes < close) {
     const start = Math.floor(minutes / 30) * 30;
     const end = Math.min(start + 60, close);
@@ -129,7 +127,6 @@ function currentWindow() {
     };
   }
 
-  // After closing
   return {
     date: localDate(1),
     startTime: '07:30',
@@ -157,7 +154,7 @@ function useHomeStats() {
           `&startTime=${win.startTime}` +
           `&endTime=${win.endTime}`;
 
-        const [ pcs, center] =
+        const [pcs, center] =
           await Promise.allSettled([
             labApi.getPcs(query),
             labApi.getStats(),
@@ -169,11 +166,6 @@ function useHomeStats() {
           loading: false,
           caption: win.caption,
 
-          seats:
-            seats.status === 'fulfilled'
-              ? seats.value.summary
-              : null,
-
           pcs:
             pcs.status === 'fulfilled'
               ? pcs.value.summary
@@ -184,12 +176,13 @@ function useHomeStats() {
               ? center.value
               : null,
         });
-      } catch {
+      } catch (error) {
+        console.error('Homepage statistics error:', error);
+
         if (!cancelled) {
           setStats({
             loading: false,
             caption: 'Live availability',
-            seats: null,
             pcs: null,
             center: null,
           });
@@ -199,7 +192,6 @@ function useHomeStats() {
 
     load();
 
-    // Refresh every minute
     const id = setInterval(load, 60000);
 
     return () => {
@@ -227,13 +219,6 @@ export default function HomePage() {
 
   const statItems = [
     {
-      label: 'Available Seats',
-      value: ratio(stats.seats),
-      caption: stats.caption,
-      Icon: Armchair,
-      tone: 'blue',
-    },
-    {
       label: 'Available Computers',
       value: ratio(stats.pcs),
       caption: stats.caption,
@@ -243,7 +228,7 @@ export default function HomePage() {
     {
       label: "Today's Bookings",
       value: stats.center
-        ? stats.center.todaysBookings
+        ? stats.center.todayBookings
         : '—',
       caption: 'confirmed so far',
       Icon: CalendarDays,
@@ -262,7 +247,6 @@ export default function HomePage() {
 
   const noLiveData =
     !stats.loading &&
-    !stats.seats &&
     !stats.pcs &&
     !stats.center;
 
