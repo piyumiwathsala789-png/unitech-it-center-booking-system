@@ -51,7 +51,7 @@ async function request(endpoint, options = {}) {
     });
   } catch {
     throw new Error(
-      'Unable to reach the backend server. Ensure the Node.js API is running on port 5000.'
+      'Unable to reach the backend server. Please check the backend connection.'
     );
   }
 
@@ -130,16 +130,6 @@ export const bookingApi = {
       method: 'PATCH',
     }),
 
-  checkInBooking: (bookingId) =>
-    request(`/bookings/${bookingId}/check-in`, {
-      method: 'PATCH',
-    }),
-
-  checkOutBooking: (bookingId) =>
-    request(`/bookings/${bookingId}/check-out`, {
-      method: 'PATCH',
-    }),
-
   getStudentDashboard: () =>
     request('/dashboard/student'),
 };
@@ -154,6 +144,7 @@ export const adminApi = {
     request('/admin/overview'),
 
   // Student QR Scanner
+  // Handles both CHECK-IN and CHECK-OUT
   scanStudentQr: (qrToken) =>
     request('/admin/qr/scan', {
       method: 'POST',
