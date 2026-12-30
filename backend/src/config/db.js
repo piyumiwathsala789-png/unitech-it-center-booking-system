@@ -11,6 +11,6 @@ export async function connectDatabase(mongoUri) {
     serverSelectionTimeoutMS: 5000,
   });
 
-  console.log(`MongoDB connected: ${connection.connection.host}/${connection.connection.name}`);
+ console.log(`MongoDB connected: ${connection.connection.host}/${connection.connection.name}`);
   return connection;
 }
