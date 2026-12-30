@@ -12,14 +12,51 @@ import {
 import { labApi } from '../services/api';
 import './LabLivePreview.css';
 
-/* Get today's date in Sri Lanka */
-function getSriLankaToday() {
-  return new Intl.DateTimeFormat('en-CA', {
+/* Get current Sri Lanka date and time */
+function getSriLankaDateTime() {
+  const now = new Date();
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Colombo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date());
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+
+  const values = {};
+
+  parts.forEach((part) => {
+    if (part.type !== 'literal') {
+      values[part.type] = part.value;
+    }
+  });
+
+  const date = `${values.year}-${values.month}-${values.day}`;
+  const startTime = `${values.hour}:${values.minute}`;
+
+  const totalMinutes =
+    Number(values.hour) * 60 +
+    Number(values.minute) +
+    1;
+
+  const endHour = Math.floor(totalMinutes / 60);
+  const endMinute = totalMinutes % 60;
+
+  const endTime =
+    endHour >= 24
+      ? '24:00'
+      : `${String(endHour).padStart(2, '0')}:${String(
+          endMinute
+        ).padStart(2, '0')}`;
+
+  return {
+    date,
+    startTime,
+    endTime,
+  };
 }
 
 /* Status icon */
@@ -52,13 +89,17 @@ export default function LabLivePreview() {
 
     async function fetchLabAvailability() {
       try {
-        const today = getSriLankaToday();
+        const {
+          date,
+          startTime,
+          endTime,
+        } = getSriLankaDateTime();
 
         const [zoneData, pcData] = await Promise.all([
           labApi.getZones(),
 
           labApi.getPcs(
-            `?date=${today}&startTime=00:00&endTime=23:59`
+            `?date=${date}&startTime=${startTime}&endTime=${endTime}`
           ),
         ]);
 
@@ -169,6 +210,7 @@ export default function LabLivePreview() {
 
     fetchLabAvailability();
 
+    /* Refresh availability every 30 seconds */
     const interval = setInterval(
       fetchLabAvailability,
       30000
