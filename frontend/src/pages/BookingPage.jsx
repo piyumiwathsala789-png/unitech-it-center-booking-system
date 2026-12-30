@@ -28,6 +28,32 @@ import {
 
 import './BookingPage.css';
 
+// ==========================================
+// PC DISPLAY NAME
+// ==========================================
+
+function getPcDisplayName(item) {
+  if (!item) return 'Not selected';
+
+  if (item.label) {
+    return item.label;
+  }
+
+  const code = item.resourceCode || item.code || '';
+
+  const match = String(code).match(/^PC-B(\d+)$/i);
+
+  if (match) {
+    return `PC-${match[1].padStart(2, '0')}`;
+  }
+
+  return code || 'Computer';
+}
+
+// ==========================================
+// COMPUTER SPECIFICATIONS
+// ==========================================
+
 function shortSpec(item) {
   const specs = item.specs || {};
 
@@ -60,6 +86,10 @@ export default function BookingPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const slotError = validateSlot(form);
+
+  // ==========================================
+  // LOAD AVAILABLE COMPUTERS
+  // ==========================================
 
   useEffect(() => {
     if (slotError) {
@@ -110,9 +140,17 @@ export default function BookingPage() {
     reloadKey,
   ]);
 
+  // ==========================================
+  // SELECTED COMPUTER
+  // ==========================================
+
   const selected = options.find(
     (item) => item.code === form.resourceCode
   );
+
+  // ==========================================
+  // FORM UPDATE
+  // ==========================================
 
   const update = (field) => (event) => {
     const value = event.target.value;
@@ -125,6 +163,10 @@ export default function BookingPage() {
       ...(field === 'resourceCode' ? {} : { resourceCode: '' }),
     }));
   };
+
+  // ==========================================
+  // SUBMIT BOOKING
+  // ==========================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -154,6 +196,10 @@ export default function BookingPage() {
     }
   };
 
+  // ==========================================
+  // START ANOTHER BOOKING
+  // ==========================================
+
   const startAnother = () => {
     setConfirmation(null);
 
@@ -166,7 +212,9 @@ export default function BookingPage() {
     setReloadKey((key) => key + 1);
   };
 
-  // SUCCESS PAGE
+  // ==========================================
+  // BOOKING SUCCESS PAGE
+  // ==========================================
 
   if (confirmation) {
     return (
@@ -199,7 +247,12 @@ export default function BookingPage() {
 
               <div>
                 <span>Computer</span>
-                <strong>{confirmation.resourceCode}</strong>
+
+                <strong>
+                  {getPcDisplayName({
+                    code: confirmation.resourceCode,
+                  })}
+                </strong>
               </div>
 
               <div>
@@ -214,6 +267,7 @@ export default function BookingPage() {
 
               <div>
                 <span>Time</span>
+
                 <strong>
                   {confirmation.startTime} – {confirmation.endTime}
                 </strong>
@@ -248,7 +302,9 @@ export default function BookingPage() {
     );
   }
 
-  // MAIN PAGE
+  // ==========================================
+  // MAIN BOOKING PAGE
+  // ==========================================
 
   return (
     <div className="booking-page">
@@ -295,17 +351,20 @@ export default function BookingPage() {
 
           <div className="booking-hero__visual">
             <div className="booking-hero__circle">
+
               <Monitor size={85} strokeWidth={1.3} />
+
               <div className="booking-hero__status">
                 <span />
                 Booking Open
               </div>
+
             </div>
           </div>
 
         </section>
 
-        {/* FORM */}
+        {/* BOOKING FORM */}
 
         <form
           className="booking-layout"
@@ -315,7 +374,7 @@ export default function BookingPage() {
 
           <div className="booking-main">
 
-            {/* DATE AND TIME */}
+            {/* STEP 01 - DATE AND TIME */}
 
             <section className="booking-panel">
 
@@ -342,6 +401,7 @@ export default function BookingPage() {
                   </label>
 
                   <div className="booking-input-wrapper">
+
                     <CalendarDays size={19} />
 
                     <input
@@ -352,6 +412,7 @@ export default function BookingPage() {
                       onChange={update('date')}
                       required
                     />
+
                   </div>
 
                 </div>
@@ -363,6 +424,7 @@ export default function BookingPage() {
                   </label>
 
                   <div className="booking-input-wrapper">
+
                     <Clock3 size={19} />
 
                     <select
@@ -380,6 +442,7 @@ export default function BookingPage() {
                           </option>
                         ))}
                     </select>
+
                   </div>
 
                 </div>
@@ -391,6 +454,7 @@ export default function BookingPage() {
                   </label>
 
                   <div className="booking-input-wrapper">
+
                     <Clock3 size={19} />
 
                     <select
@@ -406,6 +470,7 @@ export default function BookingPage() {
                           </option>
                         ))}
                     </select>
+
                   </div>
 
                 </div>
@@ -413,11 +478,15 @@ export default function BookingPage() {
               </div>
 
               {slotError ? (
+
                 <div className="booking-alert">
                   {slotError}
                 </div>
+
               ) : (
+
                 <div className="booking-duration">
+
                   <Clock3 size={17} />
 
                   <span>
@@ -434,12 +503,14 @@ export default function BookingPage() {
                   <span className="booking-duration__hours">
                     07:30 AM – 08:30 PM
                   </span>
+
                 </div>
+
               )}
 
             </section>
 
-            {/* COMPUTER SELECTION */}
+            {/* STEP 02 - COMPUTER SELECTION */}
 
             <section className="booking-panel">
 
@@ -479,33 +550,51 @@ export default function BookingPage() {
               </div>
 
               {loadingOptions && (
+
                 <div className="booking-empty">
-                  <RefreshCw size={28} className="booking-spin" />
+
+                  <RefreshCw
+                    size={28}
+                    className="booking-spin"
+                  />
+
                   <strong>Checking available computers...</strong>
+
                   <span>Please wait a moment.</span>
+
                 </div>
+
               )}
 
               {optionsError && (
+
                 <div className="booking-alert">
                   {optionsError}
                 </div>
+
               )}
 
               {!loadingOptions &&
                 !optionsError &&
                 !slotError &&
                 options.length === 0 && (
+
                   <div className="booking-empty">
+
                     <Monitor size={35} />
+
                     <strong>No computers available</strong>
+
                     <span>
                       Please select another date or time.
                     </span>
+
                   </div>
+
                 )}
 
               {!slotError && !loadingOptions && (
+
                 <div
                   className="booking-pc-grid"
                   role="radiogroup"
@@ -513,24 +602,31 @@ export default function BookingPage() {
                 >
 
                   {options.map((item) => {
-                    const active = item.code === form.resourceCode;
+
+                    const active =
+                      item.code === form.resourceCode;
 
                     return (
+
                       <button
                         key={item._id}
                         type="button"
                         role="radio"
                         aria-checked={active}
                         className={`booking-pc-card ${
-                          active ? 'booking-pc-card--selected' : ''
+                          active
+                            ? 'booking-pc-card--selected'
+                            : ''
                         }`}
                         onClick={() => {
+
                           setSubmitError('');
 
                           setForm((previous) => ({
                             ...previous,
                             resourceCode: item.code,
                           }));
+
                         }}
                       >
 
@@ -541,42 +637,59 @@ export default function BookingPage() {
                           </div>
 
                           {active ? (
+
                             <CheckCircle2
                               size={22}
                               className="booking-pc-card__check"
                             />
+
                           ) : (
+
                             <span className="booking-pc-card__available">
                               Available
                             </span>
+
                           )}
 
                         </div>
 
-                        <h3>{item.code}</h3>
+                        {/* DISPLAY NAME */}
+
+                        <h3>{getPcDisplayName(item)}</h3>
 
                         <p>IT Centre · Standard PC</p>
 
                         <div className="booking-pc-card__spec">
+
                           <Cpu size={14} />
+
                           <span>{shortSpec(item)}</span>
+
                         </div>
 
                         <div className="booking-pc-card__bottom">
-                          {active ? 'Selected' : 'Select Computer'}
+
+                          {active
+                            ? 'Selected'
+                            : 'Select Computer'}
+
                           <ArrowRight size={15} />
+
                         </div>
 
                       </button>
+
                     );
+
                   })}
 
                 </div>
+
               )}
 
             </section>
 
-            {/* PURPOSE */}
+            {/* STEP 03 - PURPOSE */}
 
             <section className="booking-panel">
 
@@ -597,8 +710,13 @@ export default function BookingPage() {
               <div className="booking-field">
 
                 <label htmlFor="b-purpose">
+
                   Purpose of Reservation
-                  <span className="booking-optional">Optional</span>
+
+                  <span className="booking-optional">
+                    Optional
+                  </span>
+
                 </label>
 
                 <textarea
@@ -608,12 +726,14 @@ export default function BookingPage() {
                   placeholder="e.g. Assignment, project development, programming practice..."
                   value={form.purpose}
                   onChange={(event) => {
+
                     setSubmitError('');
 
                     setForm((previous) => ({
                       ...previous,
                       purpose: event.target.value,
                     }));
+
                   }}
                 />
 
@@ -626,22 +746,27 @@ export default function BookingPage() {
             </section>
 
             {submitError && (
+
               <div className="booking-alert" role="alert">
                 {submitError}
               </div>
+
             )}
 
           </div>
 
-          {/* SUMMARY */}
+          {/* BOOKING SUMMARY */}
 
           <aside className="booking-sidebar">
 
             <div className="booking-summary">
 
               <div className="booking-summary__header">
+
                 <span>YOUR RESERVATION</span>
+
                 <CalendarCheck size={23} />
+
               </div>
 
               <h2>Booking Summary</h2>
@@ -653,47 +778,76 @@ export default function BookingPage() {
               <div className="booking-summary__divider" />
 
               <div className="booking-summary__item">
+
                 <span>Date</span>
+
                 <strong>
-                  {form.date ? formatDate(form.date) : 'Not selected'}
+                  {form.date
+                    ? formatDate(form.date)
+                    : 'Not selected'}
                 </strong>
+
               </div>
 
               <div className="booking-summary__item">
+
                 <span>Start Time</span>
+
                 <strong>{form.startTime}</strong>
+
               </div>
 
               <div className="booking-summary__item">
+
                 <span>End Time</span>
+
                 <strong>{form.endTime}</strong>
+
               </div>
 
               <div className="booking-summary__item">
+
                 <span>Duration</span>
+
                 <strong>
-                  {durationLabel(form.startTime, form.endTime)}
+                  {durationLabel(
+                    form.startTime,
+                    form.endTime
+                  )}
                 </strong>
+
               </div>
 
               <div className="booking-summary__item">
+
                 <span>Computer</span>
+
                 <strong className="booking-summary__pc">
-                  {selected?.code || 'Not selected'}
+
+                  {selected
+                    ? getPcDisplayName(selected)
+                    : 'Not selected'}
+
                 </strong>
+
               </div>
 
               <div className="booking-summary__divider" />
 
               <div className="booking-summary__location">
+
                 <div>
                   <Monitor size={20} />
                 </div>
 
                 <span>
+
                   <strong>IT Centre Lab</strong>
+
                   <small>University of Vavuniya</small>
+
                 </span>
+
               </div>
 
               <button
@@ -706,23 +860,38 @@ export default function BookingPage() {
                   loadingOptions
                 }
               >
+
                 {submitting ? (
+
                   <>
-                    <RefreshCw size={18} className="booking-spin" />
+                    <RefreshCw
+                      size={18}
+                      className="booking-spin"
+                    />
+
                     Processing...
                   </>
+
                 ) : (
+
                   <>
                     <CalendarCheck size={18} />
+
                     Confirm Booking
+
                     <ArrowRight size={17} />
                   </>
+
                 )}
+
               </button>
 
               <div className="booking-summary__secure">
+
                 <ShieldCheck size={16} />
+
                 Secure reservation system
+
               </div>
 
               <p className="booking-summary__note">
@@ -736,6 +905,7 @@ export default function BookingPage() {
         </form>
 
       </div>
+
     </div>
   );
 }
