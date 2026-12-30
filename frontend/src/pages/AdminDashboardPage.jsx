@@ -688,13 +688,8 @@ useEffect(() => {
 startPromise = localScanner.start(
   selectedCamera.id,
   {
-    fps: 15,
-    qrbox: {
-      width: 250,
-      height: 250,
-    },
-    aspectRatio: 1,
-    disableFlip: false,
+    fps: 10,
+disableFlip: false,
   },
   async (decodedText) => {
     if (cancelled || scanBusyRef.current) return;
