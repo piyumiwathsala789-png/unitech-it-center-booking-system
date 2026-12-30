@@ -32,6 +32,11 @@ function isOverlapping(startA, endA, startB, endB) {
   return aStart < bEnd && aEnd > bStart;
 }
 
+// ==========================================
+// BUILD PC AVAILABILITY
+// ONLY REQUESTED DATE IS CHECKED
+// ==========================================
+
 async function buildPcAvailability(query) {
   const { date, startTime, endTime } = getAvailabilityFilters(query);
 
@@ -56,25 +61,18 @@ async function buildPcAvailability(query) {
 
   const resourceIds = resources.map((resource) => resource._id);
 
-  // Live Lab Snapshot: අද සහ ඉදිරි දිනවල bookings ලබාගැනීම.
-  const showUpcomingBookings = query.view === 'upcoming';
+  // Only bookings for the requested date.
+  // Previous and future dates are ignored.
 
   const bookingFilter = {
     resource: { $in: resourceIds },
+    date,
     status: { $in: ACTIVE_BOOKING_STATUSES },
   };
 
-  if (showUpcomingBookings) {
-    bookingFilter.date = {
-      $gte: getTodayDateString(),
-    };
-  } else {
-    bookingFilter.date = date;
-  }
-
   const bookings = await Booking.find(bookingFilter)
     .select('resource date startTime endTime status')
-    .sort({ date: 1, startTime: 1 })
+    .sort({ startTime: 1 })
     .lean();
 
   const items = resources.map((resource) => {
@@ -83,16 +81,14 @@ async function buildPcAvailability(query) {
         String(booking.resource) === String(resource._id)
     );
 
-    const conflictingBooking = showUpcomingBookings
-      ? resourceBookings[0] || null
-      : resourceBookings.find((booking) =>
-          isOverlapping(
-            startTime,
-            endTime,
-            booking.startTime,
-            booking.endTime
-          )
-        );
+    const conflictingBooking = resourceBookings.find((booking) =>
+      isOverlapping(
+        startTime,
+        endTime,
+        booking.startTime,
+        booking.endTime
+      )
+    );
 
     let availabilityStatus = 'available';
 
@@ -104,7 +100,9 @@ async function buildPcAvailability(query) {
 
     return {
       ...resource,
+
       availabilityStatus,
+
       isAvailable: availabilityStatus === 'available',
 
       currentBooking: conflictingBooking
@@ -128,6 +126,7 @@ async function buildPcAvailability(query) {
     date,
     startTime,
     endTime,
+
     items: filteredItems,
 
     summary: {
@@ -148,7 +147,10 @@ async function buildPcAvailability(query) {
   };
 }
 
+// ==========================================
 // GET /api/zones
+// ==========================================
+
 export async function getLabZones(_req, res, next) {
   try {
     const zone = await LabZone.findOne({
@@ -183,6 +185,7 @@ export async function getLabZones(_req, res, next) {
       zones: [
         {
           ...zone,
+
           totalPCs,
           availablePCs,
           maintenancePCs,
@@ -201,6 +204,7 @@ export async function getLabZones(_req, res, next) {
           })),
         },
       ],
+
       totalLabs: 1,
     });
   } catch (error) {
@@ -208,7 +212,10 @@ export async function getLabZones(_req, res, next) {
   }
 }
 
+// ==========================================
 // GET /api/pcs
+// ==========================================
+
 export async function getPcAvailability(req, res, next) {
   try {
     const result = await buildPcAvailability(req.query);
@@ -219,12 +226,16 @@ export async function getPcAvailability(req, res, next) {
   }
 }
 
+// ==========================================
 // GET /api/seats
-// This IT Centre booking system supports PC bookings only.
+// THIS SYSTEM SUPPORTS PC BOOKINGS ONLY
+// ==========================================
+
 export async function getSeatAvailability(_req, res) {
   return res.json({
     items: [],
     seats: [],
+
     summary: {
       total: 0,
       available: 0,
@@ -234,7 +245,10 @@ export async function getSeatAvailability(_req, res) {
   });
 }
 
+// ==========================================
 // GET /api/stats
+// ==========================================
+
 export async function getPublicStats(_req, res, next) {
   try {
     const today = getTodayDateString();
