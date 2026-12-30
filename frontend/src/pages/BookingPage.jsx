@@ -30,24 +30,36 @@ import './BookingPage.css';
 
 // ==========================================
 // PC DISPLAY NAME
+// PC-B01 -> PC-01
+// PC-B02 -> PC-02
 // ==========================================
 
 function getPcDisplayName(item) {
   if (!item) return 'Not selected';
 
-  if (item.label) {
-    return item.label;
-  }
+  const rawCode =
+    item.code ||
+    item.resourceCode ||
+    item.label ||
+    '';
 
-  const code = item.resourceCode || item.code || '';
+  const code = String(rawCode).trim();
 
-  const match = String(code).match(/^PC-B(\d+)$/i);
+  const match = code.match(/^PC-B(\d+)$/i);
 
   if (match) {
     return `PC-${match[1].padStart(2, '0')}`;
   }
 
-  return code || 'Computer';
+  // Also check label if code did not match
+  const label = String(item.label || '').trim();
+  const labelMatch = label.match(/^PC-B(\d+)$/i);
+
+  if (labelMatch) {
+    return `PC-${labelMatch[1].padStart(2, '0')}`;
+  }
+
+  return code || label || 'Computer';
 }
 
 // ==========================================
@@ -652,8 +664,6 @@ export default function BookingPage() {
                           )}
 
                         </div>
-
-                        {/* DISPLAY NAME */}
 
                         <h3>{getPcDisplayName(item)}</h3>
 
