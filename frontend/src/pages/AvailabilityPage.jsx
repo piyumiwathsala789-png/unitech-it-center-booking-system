@@ -59,6 +59,25 @@ const PAGE_CONFIG = {
 
 const REFRESH_MS = 30000;
 
+/* PC display name - Match Live Lab naming */
+function getPcDisplayName(item) {
+  if (item.label) {
+    return item.label;
+  }
+
+  if (item.resource?.label) {
+    return item.resource.label;
+  }
+
+  const match = String(item.code || '').match(/^PC-B(\d+)$/i);
+
+  if (match) {
+    return `PC-${match[1].padStart(2, '0')}`;
+  }
+
+  return item.code;
+}
+
 function specLines(item) {
   const s = item.specs || {};
 
@@ -202,7 +221,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
   // ==========================================
   // SEAT AVAILABILITY PAGE
-  // Original design remains unchanged.
   // ==========================================
 
   if (!isPcPage) {
@@ -503,7 +521,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
   // ==========================================
   // PC AVAILABILITY PAGE
-  // New professional design.
   // ==========================================
 
   return (
@@ -563,7 +580,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
         </div>
       </section>
 
-
       <main className="pc-container pc-main">
 
         {/* STATISTICS */}
@@ -601,7 +617,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
           />
         </section>
 
-
         {/* FILTER SECTION */}
 
         <section className="pc-filter-panel">
@@ -621,7 +636,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
             <SlidersHorizontal size={25} />
           </div>
-
 
           <form
             className="pc-filter-grid"
@@ -644,7 +658,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
               />
             </div>
 
-
             <div className="pc-field">
               <label htmlFor="f-start">
                 <Clock3 size={15} />
@@ -664,7 +677,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
               </select>
             </div>
 
-
             <div className="pc-field">
               <label htmlFor="f-end">
                 <Clock3 size={15} />
@@ -683,7 +695,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
                 ))}
               </select>
             </div>
-
 
             <div className="pc-field">
               <label htmlFor="f-zone">
@@ -706,7 +717,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
               </select>
             </div>
 
-
             <div className="pc-field">
               <label htmlFor="f-tier">
                 <Cpu size={15} />
@@ -728,7 +738,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
               </select>
             </div>
 
-
             <div className="pc-field pc-field--search">
               <label htmlFor="f-search">
                 <Search size={15} />
@@ -746,7 +755,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
           </form>
 
-
           {slotError && (
             <p className="pc-error" role="alert">
               {slotError}
@@ -760,7 +768,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
           )}
 
         </section>
-
 
         {/* COMPUTER LIST */}
 
@@ -791,7 +798,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
             </div>
           </div>
 
-
           <div className="pc-status-legend">
             <span>
               <i className="pc-legend-dot pc-legend-dot--available" />
@@ -809,7 +815,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
             </span>
           </div>
 
-
           {loading && !data && (
             <div className="pc-state-box" role="status">
               <RefreshCw
@@ -825,7 +830,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
             </div>
           )}
 
-
           {!loading && !slotError && data && items.length === 0 && (
             <div className="pc-state-box">
               <Search size={32} />
@@ -838,7 +842,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
               </p>
             </div>
           )}
-
 
           {data && items.length > 0 && (
             <div className="pc-computer-grid">
@@ -871,12 +874,11 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
                     </div>
 
-
                     <div className="pc-computer-card__identity">
 
                       <span>WORKSTATION</span>
 
-                      <h3>{item.code}</h3>
+                      <h3>{getPcDisplayName(item)}</h3>
 
                       <p>
                         <MapPin size={14} />
@@ -885,9 +887,7 @@ export default function AvailabilityPage({ type = 'pc' }) {
 
                     </div>
 
-
                     <div className="pc-computer-card__divider" />
-
 
                     <div className="pc-computer-card__specs">
 
@@ -905,7 +905,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
                       )}
 
                     </div>
-
 
                     {item.software?.length > 0 && (
                       <div className="pc-software">
@@ -929,7 +928,6 @@ export default function AvailabilityPage({ type = 'pc' }) {
                       </div>
                     )}
 
-
                     {status === 'occupied' && item.activeSlot && (
                       <p className="pc-card-note">
                         Busy {item.activeSlot.startTime} –{' '}
@@ -937,13 +935,11 @@ export default function AvailabilityPage({ type = 'pc' }) {
                       </p>
                     )}
 
-
                     {status === 'maintenance' && item.maintenanceNote && (
                       <p className="pc-card-note">
                         {item.maintenanceNote}
                       </p>
                     )}
-
 
                     <div className="pc-computer-card__footer">
 
