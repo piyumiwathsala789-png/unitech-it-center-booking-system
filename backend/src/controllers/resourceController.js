@@ -2,7 +2,7 @@ import LabZone from '../models/LabZone.js';
 import Resource from '../models/Resource.js';
 import Booking from '../models/Booking.js';
 import User from '../models/User.js';
-import { toMinutes, getTodayDateString } from '../utils/timeSlots.js';
+import { getTodayDateString } from '../utils/timeSlots.js';
 
 const LAB_CODE = 'LAB-B';
 
@@ -10,6 +10,10 @@ const ACTIVE_BOOKING_STATUSES = ['confirmed', 'checked_in'];
 
 const DEFAULT_START_TIME = '09:00';
 const DEFAULT_END_TIME = '11:00';
+
+// ==========================================
+// AVAILABILITY FILTERS
+// ==========================================
 
 function getAvailabilityFilters(query) {
   const date = query.date || getTodayDateString();
@@ -19,26 +23,14 @@ function getAvailabilityFilters(query) {
   return { date, startTime, endTime };
 }
 
-function isOverlapping(startA, endA, startB, endB) {
-  const aStart = toMinutes(startA);
-  const aEnd = toMinutes(endA);
-  const bStart = toMinutes(startB);
-  const bEnd = toMinutes(endB);
-
-  if ([aStart, aEnd, bStart, bEnd].some((value) => value === null)) {
-    return false;
-  }
-
-  return aStart < bEnd && aEnd > bStart;
-}
-
 // ==========================================
 // BUILD PC AVAILABILITY
-// ONLY REQUESTED DATE IS CHECKED
+// ONE PC = ONE ACTIVE BOOKING PER DAY
 // ==========================================
 
 async function buildPcAvailability(query) {
-  const { date, startTime, endTime } = getAvailabilityFilters(query);
+  const { date, startTime, endTime } =
+    getAvailabilityFilters(query);
 
   const filter = {
     resourceType: 'pc',
@@ -59,21 +51,32 @@ async function buildPcAvailability(query) {
     .sort({ code: 1 })
     .lean();
 
-  const resourceIds = resources.map((resource) => resource._id);
+  const resourceIds = resources.map(
+    (resource) => resource._id
+  );
 
-  // Only bookings for the requested date.
-  // Previous and future dates are ignored.
+  // ======================================
+  // GET ALL ACTIVE BOOKINGS FOR THE DATE
+  // ======================================
 
   const bookingFilter = {
     resource: { $in: resourceIds },
     date,
-    status: { $in: ACTIVE_BOOKING_STATUSES },
+    status: {
+      $in: ACTIVE_BOOKING_STATUSES,
+    },
   };
 
   const bookings = await Booking.find(bookingFilter)
-    .select('resource date startTime endTime status')
+    .select(
+      'resource date startTime endTime status bookingCode resourceCode'
+    )
     .sort({ startTime: 1 })
     .lean();
+
+  // ======================================
+  // BUILD AVAILABILITY
+  // ======================================
 
   const items = resources.map((resource) => {
     const resourceBookings = bookings.filter(
@@ -81,20 +84,19 @@ async function buildPcAvailability(query) {
         String(booking.resource) === String(resource._id)
     );
 
-    const conflictingBooking = resourceBookings.find((booking) =>
-      isOverlapping(
-        startTime,
-        endTime,
-        booking.startTime,
-        booking.endTime
-      )
-    );
+    // One active booking makes the PC unavailable
+    // for the entire requested date.
+
+    const activeBooking =
+      resourceBookings.length > 0
+        ? resourceBookings[0]
+        : null;
 
     let availabilityStatus = 'available';
 
     if (resource.status === 'maintenance') {
       availabilityStatus = 'maintenance';
-    } else if (conflictingBooking) {
+    } else if (activeBooking) {
       availabilityStatus = 'occupied';
     }
 
@@ -103,22 +105,28 @@ async function buildPcAvailability(query) {
 
       availabilityStatus,
 
-      isAvailable: availabilityStatus === 'available',
+      isAvailable:
+        availabilityStatus === 'available',
 
-      currentBooking: conflictingBooking
+      currentBooking: activeBooking
         ? {
-            date: conflictingBooking.date,
-            startTime: conflictingBooking.startTime,
-            endTime: conflictingBooking.endTime,
-            status: conflictingBooking.status,
+            date: activeBooking.date,
+            startTime: activeBooking.startTime,
+            endTime: activeBooking.endTime,
+            status: activeBooking.status,
           }
         : null,
     };
   });
 
+  // ======================================
+  // OPTIONAL STATUS FILTER
+  // ======================================
+
   const filteredItems = query.status
     ? items.filter(
-        (item) => item.availabilityStatus === query.status
+        (item) =>
+          item.availabilityStatus === query.status
       )
     : items;
 
@@ -133,15 +141,18 @@ async function buildPcAvailability(query) {
       total: items.length,
 
       available: items.filter(
-        (item) => item.availabilityStatus === 'available'
+        (item) =>
+          item.availabilityStatus === 'available'
       ).length,
 
       occupied: items.filter(
-        (item) => item.availabilityStatus === 'occupied'
+        (item) =>
+          item.availabilityStatus === 'occupied'
       ).length,
 
       maintenance: items.filter(
-        (item) => item.availabilityStatus === 'maintenance'
+        (item) =>
+          item.availabilityStatus === 'maintenance'
       ).length,
     },
   };
@@ -162,7 +173,8 @@ export async function getLabZones(_req, res, next) {
       return res.json({
         zones: [],
         totalLabs: 0,
-        message: 'IT Centre Lab has not been created yet.',
+        message:
+          'IT Centre Lab has not been created yet.',
       });
     }
 
@@ -176,10 +188,12 @@ export async function getLabZones(_req, res, next) {
     const totalPCs = resources.length;
 
     const maintenancePCs = resources.filter(
-      (resource) => resource.status === 'maintenance'
+      (resource) =>
+        resource.status === 'maintenance'
     ).length;
 
-    const availablePCs = totalPCs - maintenancePCs;
+    const availablePCs =
+      totalPCs - maintenancePCs;
 
     return res.json({
       zones: [
@@ -218,7 +232,9 @@ export async function getLabZones(_req, res, next) {
 
 export async function getPcAvailability(req, res, next) {
   try {
-    const result = await buildPcAvailability(req.query);
+    const result = await buildPcAvailability(
+      req.query
+    );
 
     return res.json(result);
   } catch (error) {
@@ -266,7 +282,9 @@ export async function getPublicStats(_req, res, next) {
 
       Booking.countDocuments({
         date: today,
-        status: { $in: ACTIVE_BOOKING_STATUSES },
+        status: {
+          $in: ACTIVE_BOOKING_STATUSES,
+        },
       }),
 
       Resource.countDocuments({
